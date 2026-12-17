@@ -2,7 +2,8 @@
 Intent classifier for the AI assistant: what is the user asking for?
 
 Intents: spending_total, income_total, category_breakdown, top_payees,
-recent_transactions, compare_months, last_balance, help, out_of_scope.
+recent_transactions, compare_months, last_balance, extreme_transaction
+(largest / smallest), help, out_of_scope.
 
 Questions are in English AND Roman Urdu ("is mahine kitna kharch hua").
 Roman Urdu has no fixed spelling (kharch / kharcha / kharach), so we compare:
@@ -60,6 +61,16 @@ def main():
         if y != p:
             lines.append(f"{x!r}: true={y} pred={p}")
     lines.append("```")
+
+    # Real questions typed by the user in the app (never used for training).
+    real_path = ROOT / "ml/datasets/assistant/intents_real_user.jsonl"
+    if real_path.exists():
+        Xr, yr = load("intents_real_user.jsonl")
+        pr = best.predict(Xr)
+        lines += ["", f"## Real questions typed by the user ({len(Xr)}, never trained on)",
+                  f"Accuracy: {accuracy_score(yr, pr):.1%}", "```"]
+        lines += [f"{'OK  ' if y == p else 'MISS'} {x!r}: true={y} pred={p}" for x, y, p in zip(Xr, yr, pr)]
+        lines.append("```")
 
     report = "\n".join(lines)
     print(report)

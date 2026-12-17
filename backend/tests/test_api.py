@@ -145,3 +145,21 @@ def test_assistant(client):
 
     r = ask("should i buy bitcoin")
     assert r["intent"] == "out_of_scope" and r["data"] is None
+
+
+def test_assistant_spelling_and_extremes(client):
+    from app.services.assistant import _intent_model
+    if _intent_model() is None:
+        pytest.skip("intent model not trained yet")
+    for amount, day in [(700, "2026-03-09"), (90, "2026-03-10"), (5000, "2026-03-10")]:
+        client.post("/api/transactions", json={"amount": amount, "direction": "debit", "txn_date": day, "category": "Food"})
+    ask = lambda q: client.post("/api/assistant/ask", json={"question": q, "today": "2026-03-10"}).json()
+
+    r = ask("AJ KITNA KHARACH HOAA?")             # aaj spelled 'aj', kharch spelled 'kharach'
+    assert r["language"] == "ur" and r["period"]["label"] == "today" and r["data"]["total"] == 5090
+    r = ask("KLL KI DATE MN KITNA KHARCH HOA?")    # kal spelled 'kll'
+    assert r["period"]["label"] == "yesterday" and r["data"]["total"] == 700
+    r = ask("what was my largest payment this month")
+    assert r["intent"] == "extreme_transaction" and r["data"]["transaction"]["amount"] == 5000
+    r = ask("sab se chhoti payment is mahine")
+    assert r["data"]["order"] == "smallest" and r["data"]["transaction"]["amount"] == 90

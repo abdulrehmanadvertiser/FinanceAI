@@ -1,0 +1,5 @@
+{"text": "hi", "intent": "help"}
+{"text": "WHERE I MADE THE LARGGEST TRANSACTION?", "intent": "extreme_transaction"}
+{"text": "WHICH IS MY MOST SMALL TRANSACTION?", "intent": "extreme_transaction"}
+{"text": "KLL KI DATE MN KITNA KHARCH HOA?", "intent": "spending_total"}
+{"text": "AJ KITNA KHARACH HOAA?", "intent": "spending_total"}

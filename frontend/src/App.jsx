@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from './api'
+import ErrorBoundary from './components/ErrorBoundary'
 import Dashboard from './pages/Dashboard'
 import AddMessages from './pages/AddMessages'
 import Transactions from './pages/Transactions'
@@ -49,7 +50,9 @@ export default function App() {
         </div>
       )}
       <main className="mx-auto max-w-6xl px-6 py-8">
-        <Current goTo={setPage} />
+        <ErrorBoundary resetKey={page}>
+          <Current goTo={setPage} />
+        </ErrorBoundary>
       </main>
     </div>
   )

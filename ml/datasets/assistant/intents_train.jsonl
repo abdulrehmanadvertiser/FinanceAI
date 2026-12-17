@@ -140,3 +140,19 @@
 {"text": "mujhe loan chahiye", "intent": "out_of_scope"}
 {"text": "kaun sa share khareedun", "intent": "out_of_scope"}
 {"text": "cricket score kya hai", "intent": "out_of_scope"}
+{"text": "what was my largest transaction", "intent": "extreme_transaction"}
+{"text": "biggest payment i made", "intent": "extreme_transaction"}
+{"text": "my highest expense", "intent": "extreme_transaction"}
+{"text": "largest amount i paid", "intent": "extreme_transaction"}
+{"text": "what is the biggest transaction this month", "intent": "extreme_transaction"}
+{"text": "smallest transaction", "intent": "extreme_transaction"}
+{"text": "my lowest payment", "intent": "extreme_transaction"}
+{"text": "least amount i spent", "intent": "extreme_transaction"}
+{"text": "minimum transaction last month", "intent": "extreme_transaction"}
+{"text": "which payment was the most expensive", "intent": "extreme_transaction"}
+{"text": "sab se bari transaction kaun si thi", "intent": "extreme_transaction"}
+{"text": "sab se zyada paise ek dafa kab diye", "intent": "extreme_transaction"}
+{"text": "sab se bara kharcha kaun sa tha", "intent": "extreme_transaction"}
+{"text": "sab se chhoti payment", "intent": "extreme_transaction"}
+{"text": "sab se kam kharch wali transaction", "intent": "extreme_transaction"}
+{"text": "sab se choti transaction batao", "intent": "extreme_transaction"}

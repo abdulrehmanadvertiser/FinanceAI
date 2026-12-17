@@ -11,12 +11,14 @@ const EXAMPLES = [
   'Show my last 5 transactions',
   'Compare this month with last month',
   'Mera balance kitna hai?',
+  'Sab se bari payment kaun si thi?',
+  'Aj kitna kharch hua?',
 ]
 
 const INTENT_NAMES = {
   spending_total: 'spending total', income_total: 'income total', category_breakdown: 'category breakdown',
   top_payees: 'top payees', recent_transactions: 'recent transactions', compare_months: 'month comparison',
-  last_balance: 'balance', help: 'help', out_of_scope: 'out of scope',
+  last_balance: 'balance', extreme_transaction: 'largest / smallest', help: 'help', out_of_scope: 'out of scope',
 }
 
 function Meta({ r }) {
@@ -33,7 +35,9 @@ export default function Assistant() {
   const [q, setQ] = useState('')
   const [busy, setBusy] = useState(false)
   const end = useRef(null)
-  useEffect(() => end.current?.scrollIntoView({ behavior: 'smooth' }), [messages])
+  // Braces matter: an effect may only return a cleanup function. New Chrome versions make
+  // scrollIntoView() return a Promise, and returning that crashed the page.
+  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }) }, [messages])
 
   async function ask(question) {
     if (!question.trim() || busy) return

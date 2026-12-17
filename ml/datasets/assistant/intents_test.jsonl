@@ -42,3 +42,8 @@
 {"text": "aaj ka match kaun jeeta", "intent": "out_of_scope"}
 {"text": "translate this to french", "intent": "out_of_scope"}
 {"text": "sona khareedna chahiye", "intent": "out_of_scope"}
+{"text": "show me my single biggest spend", "intent": "extreme_transaction"}
+{"text": "what's the smallest amount i paid", "intent": "extreme_transaction"}
+{"text": "sab se mehngi payment kaun si thi", "intent": "extreme_transaction"}
+{"text": "sab se chota lena dena", "intent": "extreme_transaction"}
+{"text": "maximum amount transferred", "intent": "extreme_transaction"}

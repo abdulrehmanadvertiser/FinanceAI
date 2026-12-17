@@ -10,6 +10,7 @@ No language model ever writes a number: every figure in an answer comes from
 the stored transactions, and the response includes the data it used, so the
 answer can always be checked.
 """
+import re
 from datetime import date, timedelta
 from functools import lru_cache
 
@@ -19,10 +20,13 @@ from sqlalchemy.orm import Session
 from ..config import INTENT_MODEL_PATH
 from ..models import Transaction
 from ..nlp.query_parser import (detect_language, extract_category, extract_counterparty, extract_limit,
-                                extract_period, _month)
+                                extract_period, squeeze, _month)
 from . import reports
 
-MIN_CONFIDENCE = 0.30
+# Below this the classifier is guessing. Real use showed answers at 34-39% were
+# wrong, so we ask the user to rephrase instead of answering confidently.
+MIN_CONFIDENCE = 0.45
+SMALLEST_WORDS = r"\b(small\w*|least|lowest|minimum|min|kam|cho?ti|chhoti|chota|chhota)\b"
 
 
 @lru_cache(maxsize=1)
@@ -85,8 +89,17 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
         return out
 
     if conf < MIN_CONFIDENCE:
-        return reply("Mujhe sawal samajh nahi aaya. Aise poochhein: \"is mahine khane par kitna kharch hua?\"" if ur else
-                     "I'm not sure what you mean. Try: \"How much did I spend on food this month?\"")
+        return reply("Mujhe yaqeen nahi ke sawal theek samjha (sirf {:.0%}). Doosre alfaaz mein poochhein, misal: "
+                     "\"is mahine khane par kitna kharch hua?\"".format(conf) if ur else
+                     "I'm not sure I understood (only {:.0%} confident), so I won't guess. Try rephrasing, e.g. "
+                     "\"How much did I spend on food this month?\"".format(conf))
+
+    # When the question names no period we use this month - and SAY so.
+    def note_default(text):
+        if period is None:
+            text += (" (Sawal mein din ya mahina nahi tha, is liye is mahine ka hisaab diya.)" if ur else
+                     " (No date in your question, so this month was used.)")
+        return text
 
     if intent == "help":
         return reply(
@@ -117,8 +130,8 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
         else:
             text = (f"{L.capitalize()} aap ko {rs(total)} mile ({len(rows)} transaction{'' if len(rows) == 1 else 's'})." if ur else
                     f"You received {rs(total)} {L} ({len(rows)} transaction{'' if len(rows) == 1 else 's'}).")
-        return reply(text, {"total": round(total, 2), "count": len(rows),
-                            "transaction_ids": [t.id for t in rows]}, p)
+        return reply(note_default(text), {"total": round(total, 2), "count": len(rows),
+                                          "transaction_ids": [t.id for t in rows]}, p)
 
     if intent == "category_breakdown":
         p = period or this_month
@@ -177,6 +190,30 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
                 text += (f" (Is mahine ke abhi sirf {today.day} din guzre hain.)" if ur else
                          f" (Note: only {today.day} days of this month have passed.)")
         return reply(text, {"this_month": cur, "last_month": prev, "change": o["expense_change"]})
+
+    if intent == "extreme_transaction":
+        smallest = bool(re.search(SMALLEST_WORDS, squeeze(question)))
+        stmt = select(Transaction).where(Transaction.user_id == user_id, Transaction.direction == "debit",
+                                         Transaction.category != "Self Transfer")
+        if period:
+            stmt = stmt.where(Transaction.txn_date >= period["start"], Transaction.txn_date <= period["end"])
+        if category:
+            stmt = stmt.where(Transaction.category == category)
+        order = Transaction.amount.asc() if smallest else Transaction.amount.desc()
+        t = db.scalars(stmt.order_by(order, Transaction.txn_date.desc()).limit(1)).first()
+        if t is None:
+            return reply("Koi payment nahi mili." if ur else "No payments found.")
+        who = t.counterparty or t.note or t.category
+        when = period["label"] if period else ("ab tak" if ur else "so far")
+        if ur:
+            text = (f"{'Sab se chhoti' if smallest else 'Sab se bari'} payment ({_label(period, lang) if period else 'ab tak'}): "
+                    f"{rs(t.amount)} {who} ko, {t.txn_date} ({t.category}).")
+        else:
+            text = (f"Your {'smallest' if smallest else 'largest'} payment {when}: {rs(t.amount)} to {who} "
+                    f"on {t.txn_date} ({t.category}).")
+        return reply(text, {"transaction": {"id": t.id, "amount": t.amount, "date": str(t.txn_date),
+                                            "counterparty": who, "category": t.category},
+                            "order": "smallest" if smallest else "largest"})
 
     if intent == "last_balance":
         t = db.scalars(select(Transaction).where(Transaction.user_id == user_id, Transaction.balance.is_not(None))
