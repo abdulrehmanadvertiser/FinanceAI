@@ -1,6 +1,12 @@
 # Backend dependencies - pinned to the versions installed on 2026-12-17
 fastapi==0.168.1
 uvicorn[standard]==0.58.0
+sqlalchemy
 
-# NLP
+# NLP / ML
 spacy==3.8.21
+scikit-learn==1.10.0
+
+# Testing
+pytest
+httpx

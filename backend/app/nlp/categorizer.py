@@ -26,9 +26,12 @@ def clean_for_classifier(text: str) -> str:
 
 
 def is_self_transfer(text: str, owner_name: Optional[str]) -> bool:
+    """owner_name may hold several spellings separated by commas, because banks
+    write the same person differently: "ABDUR REHMAN, ABDUL REHMAN"."""
     if not owner_name:
         return False
-    return owner_name.upper() in GREETING.sub("", text).upper()
+    body = GREETING.sub("", text).upper()
+    return any(n.strip().upper() in body for n in owner_name.split(",") if n.strip())
 
 
 def final_category(text_category: str, text: str, owner_name: Optional[str]) -> str:

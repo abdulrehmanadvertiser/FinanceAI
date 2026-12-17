@@ -1,0 +1,87 @@
+"""
+API tests. They use a temporary SQLite file, never your real database.
+
+Run from the project root:   python -m pytest backend/tests -q
+"""
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+DB_FILE = Path(tempfile.mkdtemp()) / "test.db"
+os.environ["FINANCEAI_DATABASE_URL"] = f"sqlite:///{DB_FILE.as_posix()}"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.main import app  # noqa: E402
+
+JC_QR = ("Rs 100.00 paid to DOST Shop, Till ID: 984774007 on 08/12/2026 at 19:36:50. "
+         "Fee 0.00, TID: 412870150287 via QR Code.")
+JC_SELF = ("Rs 450.00 sent to AHMED RAZA, A/C:  PK36ABCD0000001234567788 on 10/12/2026 at 11:32:54. "
+           "Fee: Rs 0.00,  TID:412870279350 via IBFT")
+MEEZAN_IN = ("PKR 200,000.00 received from M.YOUSAF AC# xxxPYMT PK21ABPA00377 as RAAST payment to your "
+             "AC# 0112004821 of MEEZAN BANK LIMITED on 10-Dec-2026 at 16:11")
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:          # "with" runs the startup code (creates tables)
+        c.put("/api/me", json={"name": "A. RAZA, AHMED RAZA"})   # two spellings
+        yield c
+
+
+def test_health(client):
+    r = client.get("/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok"
+
+
+def test_parse_does_not_save(client):
+    r = client.post("/api/messages/parse", json={"text": JC_QR})
+    assert r.status_code == 200
+    p = r.json()
+    assert p["amount"] == 100.0 and p["date"] == "2026-12-08" and p["txn_ref"] == "412870150287"
+    assert p["channel"] == "QR" and p["direction"] == "debit"
+    assert client.get("/api/transactions").json() == []
+
+
+def test_save_and_duplicate(client):
+    r1 = client.post("/api/transactions/from-sms", json={"text": JC_QR})
+    assert r1.status_code == 201 and r1.json()["duplicate"] is False
+    r2 = client.post("/api/transactions/from-sms", json={"text": JC_QR})
+    assert r2.status_code == 200 and r2.json()["duplicate"] is True
+    assert len(client.get("/api/transactions").json()) == 1
+
+
+def test_self_transfer_rule(client):
+    r = client.post("/api/transactions/from-sms", json={"text": JC_SELF})
+    assert r.json()["transaction"]["category"] == "Self Transfer"
+
+
+def test_meezan_without_tid_dedupes_by_text(client):
+    body = {"texts": [MEEZAN_IN, MEEZAN_IN]}
+    r = client.post("/api/transactions/from-sms/bulk", json=body).json()
+    assert r["saved"] == 1 and r["duplicates"] == 1
+    t = r["results"][0]["transaction"]
+    assert t["direction"] == "credit" and t["amount"] == 200000.0 and t["channel"] == "RAAST"
+
+
+def test_no_amount_is_rejected(client):
+    r = client.post("/api/transactions/from-sms", json={"text": "Your OTP code is 1234. Do not share."})
+    assert r.status_code == 422
+
+
+def test_manual_update_filter_delete(client):
+    r = client.post("/api/transactions", json={"amount": 250, "direction": "debit",
+                                               "txn_date": "2026-12-01", "category": "Food",
+                                               "note": "chai"})
+    assert r.status_code == 201
+    tid = r.json()["id"]
+    r = client.patch(f"/api/transactions/{tid}", json={"category": "Shopping"})
+    assert r.json()["category"] == "Shopping" and r.json()["category_source"] == "user"
+    assert client.patch(f"/api/transactions/{tid}", json={"category": "Nonsense"}).status_code == 422
+    found = client.get("/api/transactions", params={"q": "chai"}).json()
+    assert [t["id"] for t in found] == [tid]
+    assert client.delete(f"/api/transactions/{tid}").status_code == 204
+    assert client.get(f"/api/transactions/{tid}").status_code == 404
