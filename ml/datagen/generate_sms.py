@@ -256,6 +256,7 @@ def fill(template_id, user_full):
     truth = {
         "amount": a,
         "date": d.strftime("%Y-%m-%d"),
+        "time": d.strftime("%H:%M:%S"),
         "counterparty": v.get("person") or v.get("merchant"),
         "channel": v["channel"],
     }
