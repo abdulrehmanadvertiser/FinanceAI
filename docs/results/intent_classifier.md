@@ -1,42 +1,39 @@
 # Assistant intent classifier (2026-12-17)
 
-Train: 158 questions, test: 49 different questions (English + Roman Urdu).
+Train: 226 questions, test: 49 different questions (English + Roman Urdu).
 
 | Features | Test accuracy | Macro-F1 |
 |---|---|---|
-| word n-grams | 79.6% | 78.8% |
-| word + char n-grams | 85.7% | 86.5% |
+| word n-grams | 79.6% | 78.9% |
+| word + char n-grams | 91.8% | 91.8% |
 
 ## Per-intent results (word + char n-grams)
 ```
                      precision    recall  f1-score   support
 
- category_breakdown       0.83      1.00      0.91         5
-     compare_months       0.80      1.00      0.89         4
-extreme_transaction       0.80      0.80      0.80         5
+ category_breakdown       1.00      1.00      1.00         5
+     compare_months       1.00      1.00      1.00         4
+extreme_transaction       0.83      1.00      0.91         5
                help       1.00      0.75      0.86         4
-       income_total       1.00      0.80      0.89         5
+       income_total       1.00      1.00      1.00         5
        last_balance       1.00      1.00      1.00         4
        out_of_scope       0.75      0.75      0.75         4
 recent_transactions       1.00      0.80      0.89         5
-     spending_total       0.70      0.88      0.78         8
+     spending_total       0.80      1.00      0.89         8
          top_payees       1.00      0.80      0.89         5
 
-           accuracy                           0.86        49
-          macro avg       0.89      0.86      0.86        49
-       weighted avg       0.88      0.86      0.86        49
+           accuracy                           0.92        49
+          macro avg       0.94      0.91      0.92        49
+       weighted avg       0.93      0.92      0.92        49
 
 ```
 
 ## Mistakes
 ```
-'expenses for groceries this month': true=spending_total pred=compare_months
-'total credits last month': true=income_total pred=spending_total
 'my biggest recipients': true=top_payees pred=extreme_transaction
 'list my recent spending': true=recent_transactions pred=spending_total
 'what should i ask': true=help pred=out_of_scope
 'translate this to french': true=out_of_scope pred=spending_total
-'show me my single biggest spend': true=extreme_transaction pred=category_breakdown
 ```
 
 ## Real questions typed by the user (14, never trained on)
@@ -57,3 +54,6 @@ OK   'what is the smallest transaction i made in last 7 days?': true=extreme_tra
 OK   'where i paid my most of the money in this month/': true=top_payees pred=top_payees
 OK   'what is the expense that i should not make/': true=out_of_scope pred=out_of_scope
 ```
+
+## Held-out rough questions (34, never trained on)
+Accuracy: 73.5%

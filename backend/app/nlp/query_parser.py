@@ -21,7 +21,7 @@ MONTHS = {m: i for i, m in enumerate(
 MONTHS.update({k[:3]: v for k, v in list(MONTHS.items())})
 
 CATEGORY_WORDS = {
-    "Food": ["food", "khana", "khane", "khaane", "restaurant", "lunch", "dinner", "breakfast",
+    "Food": ["food", "khana", "khane", "khaane", "khany", "khanay", "khaney", "peeny", "restaurant", "lunch", "dinner", "breakfast",
              "grocer", "groceries", "chai", "kfc", "mcdonald", "pizza", "foodpanda"],
     "Transportation": ["transport", "petrol", "fuel", "careem", "bykea", "indrive", "uber", "safar",
                        "travel", "rickshaw", "bus", "kiraya"],
@@ -31,8 +31,8 @@ CATEGORY_WORDS = {
     "Bills and Utilities": ["bill", "bills", "bijli", "electricity", "gas", "internet", "utility",
                             "utilities", "mobile load", "load", "package"],
     "Entertainment": ["entertainment", "movie", "cinema", "netflix", "spotify", "game"],
-    "Cash Withdrawal": ["atm", "cash withdraw", "withdrawal", "cash nikala", "nikale"],
-    "Transfer": ["transfer", "bheje", "sent to people"],
+    "Cash Withdrawal": ["atm", "cash withdraw", "withdrawal", "withdrew", "withdrawn", "cash nikala", "nikale"],
+    "Transfer": ["transfer", "transfers"],      # not "bheje": "kisko bheje" asks WHO, not a category
 }
 
 def squeeze(text: str) -> str:
@@ -64,7 +64,7 @@ def extract_period(q: str, today: date) -> Optional[dict]:
     week_start = today - timedelta(days=today.weekday())
 
     # "last 7 days", "lasst 7 days", "pichle 7 din", or just "7 days"
-    m = re.search(r"(?:(?:last|past|pichl[ei]|guzishta)\s+)?\b(\d{1,3})\s+(?:days?|din)\b", n)
+    m = re.search(r"(?:(?:last|past|pichl[eiy]|guzishta)\s+)?\b(\d{1,3})\s+(?:days?|din)\b", n)
     if m:
         n = int(m.group(1))
         return {"start": today - timedelta(days=n - 1), "end": today, "label": f"last {n} days"}
@@ -73,15 +73,15 @@ def extract_period(q: str, today: date) -> Optional[dict]:
     if re.search(r"\byesterday\b", q) or re.search(r"\b(kal|kl)\b", n):
         y = today - timedelta(days=1)
         return {"start": y, "end": y, "label": "yesterday"}
-    if re.search(r"\b(last|previous)\s+week\b", q) or re.search(r"\blast\s+wek\b", n) or re.search(r"\bpichl[ei]\s+haft[ea]\b", n):
+    if re.search(r"\b(last|previous)\s+week\b", q) or re.search(r"\blast\s+wek\b", n) or re.search(r"\bpichl[eiy]\s+haft[eay]\b", n):
         return {"start": week_start - timedelta(days=7), "end": week_start - timedelta(days=1), "label": "last week"}
-    if re.search(r"\bthis\s+week\b", q) or re.search(r"\bis\s+haft[ea]\b", n):
+    if re.search(r"\bthis\s+week\b", q) or re.search(r"\bis\s+haft[eay]\b", n):
         return {"start": week_start, "end": today, "label": "this week"}
-    if re.search(r"\b(last|previous)\s+month\b", n) or re.search(r"\bpichl[ei]\s+mahin[aey]+\b", n):
+    if re.search(r"\b(last|previous)\s+month\b", n) or re.search(r"\bpichl[eiy]\s+mahin[aey]+\b", n):
         s, e = _month(*(((today.replace(day=1) - timedelta(days=1)).year,
                          (today.replace(day=1) - timedelta(days=1)).month)))
         return {"start": s, "end": e, "label": "last month"}
-    if re.search(r"\bthis\s+month\b", n) or re.search(r"\bis\s+mahin[aey]+\b", n):
+    if re.search(r"\b(this|is)\s+month\b", n) or re.search(r"\bis\s+mahin[aey]+\b", n):
         s, e = _month(today.year, today.month)
         return {"start": s, "end": e, "label": "this month"}
     if re.search(r"\bthis\s+year\b", q) or re.search(r"\bis\s+sal\b", n):

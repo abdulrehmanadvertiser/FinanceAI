@@ -1,0 +1,102 @@
+{"text": "kitna kharcha hogya is mahiny", "intent": "spending_total", "period": "this month", "category": null, "split": "train"}
+{"text": "is month kitny pese lag gaye", "intent": "spending_total", "period": "this month", "category": null, "split": "train"}
+{"text": "khany peeny pe kitna lga pichly hafty", "intent": "spending_total", "period": "last week", "category": "Food", "split": "heldout"}
+{"text": "how much i spended on petrol this week", "intent": "spending_total", "period": "this week", "category": "Transportation", "split": "train"}
+{"text": "total kharch btao bhai", "intent": "spending_total", "period": null, "category": null, "split": "train"}
+{"text": "kal kitny pese udaye", "intent": "spending_total", "period": "yesterday", "category": null, "split": "heldout"}
+{"text": "spent how much on bills last month??", "intent": "spending_total", "period": "last month", "category": "Bills and Utilities", "split": "train"}
+{"text": "mera is saal ka total kharcha", "intent": "spending_total", "period": "this year", "category": null, "split": "train"}
+{"text": "how much money did i waste on shopping", "intent": "spending_total", "period": null, "category": "Shopping", "split": "heldout"}
+{"text": "careem pe kitna gya", "intent": "spending_total", "period": null, "category": "*", "split": "train"}
+{"text": "dawai pr kitna kharch hoa is mahiny", "intent": "spending_total", "period": "this month", "category": "Healthcare", "split": "train"}
+{"text": "total expens last 30 days", "intent": "spending_total", "period": "last 30 days", "category": null, "split": "heldout"}
+{"text": "how much i spnt today", "intent": "spending_total", "period": "today", "category": null, "split": "train"}
+{"text": "nov mein kitna kharch kia", "intent": "spending_total", "period": "November 2026", "category": null, "split": "train"}
+{"text": "bijli k bill pe kitne paise gye", "intent": "spending_total", "period": null, "category": "Bills and Utilities", "split": "heldout"}
+{"text": "kitna paisa kharch hua 15 din mein", "intent": "spending_total", "period": "last 15 days", "category": null, "split": "train"}
+{"text": "my food expence this month", "intent": "spending_total", "period": "this month", "category": "Food", "split": "train"}
+{"text": "transport ka kharcha pichle mahine", "intent": "spending_total", "period": "last month", "category": "Transportation", "split": "heldout"}
+{"text": "atm se kitna nikala is mahine", "intent": "spending_total", "period": "this month", "category": "Cash Withdrawal", "split": "train"}
+{"text": "how much cash i withdrew", "intent": "spending_total", "period": null, "category": "Cash Withdrawal", "split": "train"}
+{"text": "entertainment pe kitna lagaya", "intent": "spending_total", "period": null, "category": "Entertainment", "split": "heldout"}
+{"text": "kitny pese aye is mahiny", "intent": "income_total", "period": "this month", "category": null, "split": "train"}
+{"text": "how much money i got last month", "intent": "income_total", "period": "last month", "category": null, "split": "train"}
+{"text": "salary ai ya nahi kitni ai", "intent": "income_total", "period": null, "category": null, "split": "heldout"}
+{"text": "total credit this week", "intent": "income_total", "period": "this week", "category": null, "split": "train"}
+{"text": "mujhe total kitne paise mile ab tak", "intent": "income_total", "period": null, "category": null, "split": "train"}
+{"text": "income kitni hui november mein", "intent": "income_total", "period": "November 2026", "category": null, "split": "heldout"}
+{"text": "how much was deposited in my acount", "intent": "income_total", "period": null, "category": null, "split": "train"}
+{"text": "aj kitny pese receive huye", "intent": "income_total", "period": "today", "category": null, "split": "train"}
+{"text": "received amount last 7 days", "intent": "income_total", "period": "last 7 days", "category": null, "split": "heldout"}
+{"text": "kitni amdani hui is saal", "intent": "income_total", "period": "this year", "category": null, "split": "train"}
+{"text": "paisy kitny aye kal", "intent": "income_total", "period": "yesterday", "category": null, "split": "train"}
+{"text": "money in this month", "intent": "income_total", "period": "this month", "category": null, "split": "heldout"}
+{"text": "kis cheez pe sab se zyada paisa lga", "intent": "category_breakdown", "period": null, "category": null, "split": "train"}
+{"text": "category wise btao is mahiny", "intent": "category_breakdown", "period": "this month", "category": null, "split": "train"}
+{"text": "where is my money going bro", "intent": "category_breakdown", "period": null, "category": null, "split": "heldout"}
+{"text": "kharchy ka breakdown do", "intent": "category_breakdown", "period": null, "category": null, "split": "train"}
+{"text": "which category eats most of my money", "intent": "category_breakdown", "period": null, "category": null, "split": "train"}
+{"text": "spending categories last month", "intent": "category_breakdown", "period": "last month", "category": null, "split": "heldout"}
+{"text": "kahan kahan kharch kia pichly hafty", "intent": "category_breakdown", "period": "last week", "category": null, "split": "train"}
+{"text": "show expense split by category", "intent": "category_breakdown", "period": null, "category": null, "split": "train"}
+{"text": "kin kin cheezon pe paise lagaye 10 din mein", "intent": "category_breakdown", "period": "last 10 days", "category": null, "split": "heldout"}
+{"text": "mera paisa kidhar jata hai", "intent": "category_breakdown", "period": null, "category": null, "split": "train"}
+{"text": "percent wise kharcha dikhao", "intent": "category_breakdown", "period": null, "category": null, "split": "train"}
+{"text": "sab se zyada pese kisko bheje", "intent": "top_payees", "period": null, "category": null, "split": "heldout"}
+{"text": "who got most of my money this month", "intent": "top_payees", "period": "this month", "category": null, "split": "train"}
+{"text": "top 3 log jinko pese diye", "intent": "top_payees", "period": null, "category": null, "split": "train"}
+{"text": "konsi dukan pe sab se ziada kharch kia", "intent": "top_payees", "period": null, "category": null, "split": "heldout"}
+{"text": "which merchant i pay the most", "intent": "top_payees", "period": null, "category": null, "split": "train"}
+{"text": "kisko kitna diya is mahiny", "intent": "top_payees", "period": "this month", "category": null, "split": "train"}
+{"text": "most paid person last month", "intent": "top_payees", "period": "last month", "category": null, "split": "heldout"}
+{"text": "top payees plz", "intent": "top_payees", "period": null, "category": null, "split": "train"}
+{"text": "zyada tar paise kis ke paas gaye", "intent": "top_payees", "period": null, "category": null, "split": "train"}
+{"text": "who do i send money to the most", "intent": "top_payees", "period": null, "category": null, "split": "heldout"}
+{"text": "last 5 transection dikhao", "intent": "recent_transactions", "period": null, "category": null, "split": "train"}
+{"text": "aj ki saari payments dikhao", "intent": "recent_transactions", "period": "today", "category": null, "split": "train"}
+{"text": "recent activity", "intent": "recent_transactions", "period": null, "category": null, "split": "heldout"}
+{"text": "show kal ki entries", "intent": "recent_transactions", "period": "yesterday", "category": null, "split": "train"}
+{"text": "meri pichli 10 transactions", "intent": "recent_transactions", "period": null, "category": null, "split": "train"}
+{"text": "list all payments to kfc", "intent": "recent_transactions", "period": null, "category": "*", "split": "heldout"}
+{"text": "latest transactions plz", "intent": "recent_transactions", "period": null, "category": null, "split": "train"}
+{"text": "kal kya kya kharch kiya dikhao", "intent": "recent_transactions", "period": "yesterday", "category": null, "split": "train"}
+{"text": "show me all food transactions this week", "intent": "recent_transactions", "period": "this week", "category": "Food", "split": "heldout"}
+{"text": "history dikhao transactions ki", "intent": "recent_transactions", "period": null, "category": null, "split": "train"}
+{"text": "is mahiny zyada kharch hua ya pichly mahiny", "intent": "compare_months", "period": "*", "category": null, "split": "train"}
+{"text": "am i spending more than before", "intent": "compare_months", "period": "*", "category": null, "split": "heldout"}
+{"text": "last month vs this month kharcha", "intent": "compare_months", "period": "*", "category": null, "split": "train"}
+{"text": "kharcha barh gaya hai kya", "intent": "compare_months", "period": "*", "category": null, "split": "train"}
+{"text": "did my expenses go down", "intent": "compare_months", "period": "*", "category": null, "split": "heldout"}
+{"text": "compare kro dono mahine", "intent": "compare_months", "period": "*", "category": null, "split": "train"}
+{"text": "this month better or worse than last", "intent": "compare_months", "period": "*", "category": null, "split": "train"}
+{"text": "pichly mahiny se kam kharch kiya ya zyada", "intent": "compare_months", "period": "*", "category": null, "split": "heldout"}
+{"text": "balance kitna bacha", "intent": "last_balance", "period": null, "category": null, "split": "train"}
+{"text": "kitny pese hain account mn", "intent": "last_balance", "period": null, "category": null, "split": "train"}
+{"text": "whats my current balanc", "intent": "last_balance", "period": null, "category": null, "split": "heldout"}
+{"text": "jazzcash mein kitna para hai", "intent": "last_balance", "period": null, "category": null, "split": "train"}
+{"text": "how much money left", "intent": "last_balance", "period": null, "category": null, "split": "train"}
+{"text": "remaining amount in wallet?", "intent": "last_balance", "period": null, "category": null, "split": "heldout"}
+{"text": "baqaya raqam kitni hai", "intent": "last_balance", "period": null, "category": null, "split": "train"}
+{"text": "bal check", "intent": "last_balance", "period": null, "category": null, "split": "train"}
+{"text": "sab se bri payment konsi thi", "intent": "extreme_transaction", "period": null, "category": null, "split": "heldout"}
+{"text": "biggest expense ever", "intent": "extreme_transaction", "period": null, "category": null, "split": "train"}
+{"text": "sab se choti transection", "intent": "extreme_transaction", "period": null, "category": null, "split": "train"}
+{"text": "highest amount i paid this month", "intent": "extreme_transaction", "period": "this month", "category": null, "split": "heldout"}
+{"text": "lowest payment pichly hafty", "intent": "extreme_transaction", "period": "last week", "category": null, "split": "train"}
+{"text": "max kharcha ek dafa mein kitna kia", "intent": "extreme_transaction", "period": null, "category": null, "split": "train"}
+{"text": "which was my most expensive purchase", "intent": "extreme_transaction", "period": null, "category": null, "split": "heldout"}
+{"text": "least amount spent in one go", "intent": "extreme_transaction", "period": null, "category": null, "split": "train"}
+{"text": "sb se ziada amount wali payment", "intent": "extreme_transaction", "period": null, "category": null, "split": "train"}
+{"text": "smallest spend in november", "intent": "extreme_transaction", "period": "November 2026", "category": null, "split": "heldout"}
+{"text": "hello g", "intent": "help", "period": null, "category": null, "split": "train"}
+{"text": "kya kya pooch skta hun", "intent": "help", "period": null, "category": null, "split": "train"}
+{"text": "how does this work", "intent": "help", "period": null, "category": null, "split": "heldout"}
+{"text": "aoa", "intent": "help", "period": null, "category": null, "split": "train"}
+{"text": "help me plz", "intent": "help", "period": null, "category": null, "split": "train"}
+{"text": "dollar ka rate kya hai", "intent": "out_of_scope", "period": "*", "category": null, "split": "heldout"}
+{"text": "kya mujhe gold lena chahiye", "intent": "out_of_scope", "period": "*", "category": null, "split": "train"}
+{"text": "shadi pe kitna kharch krna chahiye", "intent": "out_of_scope", "period": "*", "category": "*", "split": "train"}
+{"text": "best bank in pakistan", "intent": "out_of_scope", "period": "*", "category": null, "split": "heldout"}
+{"text": "mujhe 50000 ka loan do", "intent": "out_of_scope", "period": "*", "category": null, "split": "train"}
+{"text": "who won the match yesterday", "intent": "out_of_scope", "period": "*", "category": null, "split": "train"}
+{"text": "write my assignment", "intent": "out_of_scope", "period": "*", "category": null, "split": "heldout"}

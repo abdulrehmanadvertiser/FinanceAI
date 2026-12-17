@@ -27,8 +27,10 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load(name):
+def load(name, split=None):
     rows = [json.loads(l) for l in open(ROOT / f"ml/datasets/assistant/{name}", encoding="utf-8")]
+    if split:
+        rows = [r for r in rows if r.get("split") == split]
     return [r["text"] for r in rows], [r["intent"] for r in rows]
 
 
@@ -43,6 +45,10 @@ def build(use_chars):
 
 def main():
     Xtr, ytr = load("intents_train.jsonl")
+    rough = ROOT / "ml/datasets/assistant/rough_questions.jsonl"
+    if rough.exists():                       # 2/3 of the rough questions; the other 1/3 stays held out
+        Xr, yr = load("rough_questions.jsonl", split="train")
+        Xtr, ytr = Xtr + Xr, ytr + yr
     Xte, yte = load("intents_test.jsonl")
     lines = [f"# Assistant intent classifier ({date.today()})", "",
              f"Train: {len(Xtr)} questions, test: {len(Xte)} different questions (English + Roman Urdu).", "",
@@ -71,6 +77,11 @@ def main():
                   f"Accuracy: {accuracy_score(yr, pr):.1%}", "```"]
         lines += [f"{'OK  ' if y == p else 'MISS'} {x!r}: true={y} pred={p}" for x, y, p in zip(Xr, yr, pr)]
         lines.append("```")
+    if rough.exists():
+        Xh, yh = load("rough_questions.jsonl", split="heldout")
+        ph = best.predict(Xh)
+        lines += ["", f"## Held-out rough questions ({len(Xh)}, never trained on)",
+                  f"Accuracy: {accuracy_score(yh, ph):.1%}"]
 
     report = "\n".join(lines)
     print(report)
