@@ -8,12 +8,30 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]          # project root (FinanceAI/)
-DATA_DIR = ROOT / "data"
 
+
+def _default_data_dir() -> Path:
+    """Where the LIVE database file lives.
+    On Windows: %LOCALAPPDATA%\\FinanceAI - outside OneDrive. A sync tool that copies
+    a database file while it is being written can corrupt it, so the live file
+    must not sit in a synced folder. (Backups go INTO the synced project folder.)"""
+    if os.name == "nt" and os.getenv("LOCALAPPDATA"):
+        return Path(os.environ["LOCALAPPDATA"]) / "FinanceAI"
+    return ROOT / "data"
+
+
+DATA_DIR = Path(os.getenv("FINANCEAI_DATA_DIR", _default_data_dir()))
 DATABASE_URL = os.getenv(
     "FINANCEAI_DATABASE_URL",
     f"sqlite:///{(DATA_DIR / 'financeai.db').as_posix()}",
 )
+# Old location (before the move out of OneDrive). Copied once to DATA_DIR if needed.
+LEGACY_DB_PATH = ROOT / "data" / "financeai.db"
+
+# Backups: finished, closed copies - safe to sync with OneDrive (= free cloud copy).
+BACKUP_DIR = Path(os.getenv("FINANCEAI_BACKUP_DIR", ROOT / "data" / "backups"))
+BACKUPS_TO_KEEP = 14
+BACKUP_MIN_INTERVAL_MINUTES = 60      # at most one automatic backup per hour
 NER_MODEL_PATH = Path(os.getenv("FINANCEAI_NER_MODEL", ROOT / "ml/models/ner_v2_seed1/model-best"))
 INTENT_MODEL_PATH = Path(os.getenv("FINANCEAI_INTENT_MODEL", ROOT / "ml/models/intent_clf.joblib"))
 CATEGORY_MODEL_PATH = Path(os.getenv("FINANCEAI_CATEGORY_MODEL", ROOT / "ml/models/category_clf.joblib"))

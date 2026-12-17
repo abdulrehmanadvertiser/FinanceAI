@@ -34,6 +34,13 @@ export const api = {
   overview: (refDate) => request('/api/reports/overview' + qs({ ref_date: refDate })),
   timeseries: (params) => request('/api/reports/timeseries' + qs(params)),
   ask: (question) => request('/api/assistant/ask', { method: 'POST', body: { question } }),
+  dbInfo: () => request('/api/system/database'),
+  backupNow: () => request('/api/system/backup', { method: 'POST' }),
+  chats: () => request('/api/chats'),
+  chat: (id) => request(`/api/chats/${id}`),
+  chatAsk: (question, sessionId) => request('/api/chats/ask', { method: 'POST', body: { question, session_id: sessionId ?? null } }),
+  chatRename: (id, title) => request(`/api/chats/${id}`, { method: 'PATCH', body: { title } }),
+  chatDelete: (id) => request(`/api/chats/${id}`, { method: 'DELETE' }),
 }
 
 // ---- small shared helpers ---------------------------------------------------

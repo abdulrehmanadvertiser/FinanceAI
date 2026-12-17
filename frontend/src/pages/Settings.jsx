@@ -2,6 +2,38 @@ import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Button, Card, inputClass } from '../components/ui'
 
+function DatabaseCard() {
+  const [info, setInfo] = useState(null)
+  const [msg, setMsg] = useState(null)
+  const load = () => api.dbInfo().then(setInfo).catch((e) => setMsg('Error: ' + e.message))
+  useEffect(() => { load() }, [])
+
+  async function backup() {
+    setMsg(null)
+    try { await api.backupNow(); setMsg('Backup saved.'); load() } catch (e) { setMsg('Error: ' + e.message) }
+  }
+
+  if (!info) return null
+  return (
+    <Card title="Your data">
+      <dl className="space-y-2 text-sm">
+        <div><dt className="text-slate-500">Database file</dt><dd className="break-all font-mono text-xs">{info.database_file} ({info.size_kb} KB)</dd></div>
+        <div><dt className="text-slate-500">Health check</dt>
+          <dd className={info.integrity_ok ? 'text-emerald-600' : 'font-semibold text-red-600'}>
+            {info.integrity_ok ? '✓ Database is healthy' : '✗ Problem found – restore the newest backup'}</dd></div>
+        <div><dt className="text-slate-500">Backups ({info.backups.length}, newest first, kept: 14)</dt>
+          <dd className="break-all font-mono text-xs">{info.backup_folder}</dd>
+          <dd className="mt-1 text-xs text-slate-500">{info.backups.slice(0, 3).map((b) => b.file).join(', ') || 'none yet'}</dd></div>
+      </dl>
+      <p className="mt-3 text-xs text-slate-500">
+        A backup is made automatically when the server starts (at most once an hour). The backup folder is inside
+        your project, so OneDrive also keeps a cloud copy.
+      </p>
+      <div className="mt-3 flex items-center gap-3"><Button variant="secondary" onClick={backup}>Backup now</Button>{msg && <span className="text-sm">{msg}</span>}</div>
+    </Card>
+  )
+}
+
 export default function Settings() {
   const [name, setName] = useState('')
   const [msg, setMsg] = useState(null)
@@ -35,6 +67,7 @@ export default function Settings() {
           <div className="flex items-center gap-3"><Button type="submit">Save</Button>{msg && <span className="text-sm">{msg}</span>}</div>
         </form>
       </Card>
+      <DatabaseCard />
     </div>
   )
 }

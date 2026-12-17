@@ -10,6 +10,7 @@ from pathlib import Path
 
 DB_FILE = Path(tempfile.mkdtemp()) / "test.db"
 os.environ["FINANCEAI_DATABASE_URL"] = f"sqlite:///{DB_FILE.as_posix()}"
+os.environ["FINANCEAI_BACKUP_DIR"] = str(DB_FILE.parent / "backups")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pytest  # noqa: E402
@@ -175,3 +176,49 @@ def test_assistant_spelling_and_extremes(client):
     r = ask("lasst 7 days mn kitna khrach hoa")                          # 'lasst' typo
     assert r["period"]["label"] == "last 7 days"
     assert extract_period_label("mujhy 7 days ki tafseel btao") == "last 7 days"   # no 'last' at all
+
+
+def test_chat_history_is_saved(client):
+    r = client.post("/api/chats/ask", json={"question": "hello"}).json()      # no session -> new chat
+    sid = r["session"]["id"]
+    assert r["session"]["title"] == "hello" and r["question"]["role"] == "user"
+    assert r["answer"]["role"] == "assistant" and r["answer"]["meta"]["intent"]
+    client.post("/api/chats/ask", json={"question": "what is my balance", "session_id": sid})
+    chat = client.get(f"/api/chats/{sid}").json()
+    assert [m["role"] for m in chat["messages"]] == ["user", "assistant", "user", "assistant"]
+    assert chat["messages"][2]["text"] == "what is my balance"
+
+    r2 = client.post("/api/chats/ask", json={"question": "help"}).json()       # a second, separate chat
+    chats = client.get("/api/chats").json()
+    assert chats[0]["id"] == r2["session"]["id"]                              # newest activity first
+    assert {c["id"]: c["message_count"] for c in chats}[sid] == 4
+
+    assert client.patch(f"/api/chats/{sid}", json={"title": "Balance questions"}).json()["title"] == "Balance questions"
+    assert client.post("/api/chats/ask", json={"question": "hi", "session_id": 99999}).status_code == 404
+
+
+def test_deleting_a_chat_deletes_its_messages(client):
+    from app.database import SessionLocal
+    from app.models import ChatMessage
+    sid = client.post("/api/chats/ask", json={"question": "hey"}).json()["session"]["id"]
+    assert client.delete(f"/api/chats/{sid}").status_code == 204
+    assert client.get(f"/api/chats/{sid}").status_code == 404
+    with SessionLocal() as db:                                                 # no orphan rows left
+        assert db.query(ChatMessage).filter(ChatMessage.session_id == sid).count() == 0
+
+
+def test_sqlite_safety_settings_and_backup(client):
+    import sqlite3
+    from app.database import engine
+    from app.services import backup
+    with engine.connect() as c:
+        assert c.exec_driver_sql("PRAGMA journal_mode").scalar() == "wal"
+        assert c.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+        assert c.exec_driver_sql("PRAGMA synchronous").scalar() == 2          # 2 = FULL
+    path = backup.backup_now(force=True)
+    assert path and path.exists()
+    with sqlite3.connect(path) as b:                                           # the backup is a working database
+        assert b.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        assert b.execute("select count(*) from transactions").fetchone()[0] > 0
+    info = client.get("/api/system/database").json()
+    assert info["integrity_ok"] is True and len(info["backups"]) >= 1

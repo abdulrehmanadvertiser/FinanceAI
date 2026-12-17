@@ -1,8 +1,8 @@
 """Database connection (SQLAlchemy). Works with SQLite now and PostgreSQL later."""
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-from .config import DATA_DIR, DATABASE_URL
+from .config import DATABASE_URL
 
 _is_sqlite = DATABASE_URL.startswith("sqlite")
 engine = create_engine(
@@ -11,6 +11,21 @@ engine = create_engine(
     connect_args={"check_same_thread": False} if _is_sqlite else {},
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+if _is_sqlite:
+    @event.listens_for(engine, "connect")
+    def _sqlite_safety(dbapi_conn, _record):
+        """Settings applied to every SQLite connection:
+        WAL            - writes go to a journal first; a crash never leaves a half-written file
+        synchronous    - FULL: a commit is on the disk before the API answers "saved"
+        foreign_keys   - SQLite ignores relations unless this is ON
+        busy_timeout   - wait (5 s) instead of failing when another write is in progress"""
+        cur = dbapi_conn.cursor()
+        cur.execute("PRAGMA journal_mode=WAL")
+        cur.execute("PRAGMA synchronous=FULL")
+        cur.execute("PRAGMA foreign_keys=ON")
+        cur.execute("PRAGMA busy_timeout=5000")
+        cur.close()
 
 
 class Base(DeclarativeBase):
@@ -27,11 +42,19 @@ def get_db():
 
 
 def init_db():
-    """Create the tables if they do not exist, and make sure the default user exists."""
-    if _is_sqlite:
-        DATA_DIR.mkdir(parents=True, exist_ok=True)
+    """Runs once at server start:
+    1. move the database out of the old location if needed (one time)
+    2. check the file is healthy, 3. back it up, 4. create any new tables,
+    5. make sure the default user exists."""
+    from .services import backup
+    db_file = backup.sqlite_file()
+    if db_file is not None:
+        db_file.parent.mkdir(parents=True, exist_ok=True)
+        backup.migrate_legacy_location()
+        backup.integrity_ok()
+        backup.backup_now()
     from . import models  # noqa: F401  (registers the table classes)
-    Base.metadata.create_all(engine)
+    Base.metadata.create_all(engine)       # adds NEW tables only; never drops or changes data
     with SessionLocal() as db:
         if db.get(models.User, 1) is None:
             db.add(models.User(id=1, name=""))
