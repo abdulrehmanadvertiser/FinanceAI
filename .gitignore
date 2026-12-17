@@ -18,3 +18,6 @@ ml/models/*
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Generated spaCy training files (re-create with ml/training/prepare_ner_data.py)
+ml/datasets/ner/
