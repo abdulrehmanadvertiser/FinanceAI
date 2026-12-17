@@ -112,3 +112,12 @@ def test_reports(client):
     o = client.get("/api/reports/overview", params={"ref_date": "2026-01-20"}).json()
     assert o["this_month"]["expense"] == 3500 and o["last_month"]["expense"] == 0
     assert o["expense_change"] is None          # no data last month -> no % change
+
+
+def test_self_transfer_name_matching():
+    from app.nlp.categorizer import is_self_transfer
+    msg = "PKR 5,000.00 sent to ABDUL AZIZ JAZZ-xxxCASH from your A/C xxx4821 on 05-Dec-2026"
+    assert not is_self_transfer(msg, "ABDUL")                      # one word: ignored
+    assert not is_self_transfer(msg, "ABDUL REHMAN")
+    assert is_self_transfer(msg.replace("ABDUL AZIZ", "ABDUL REHMAN"), "abdur rehman, Abdul  Rehman")
+    assert not is_self_transfer("Rs 100 sent to ABDUL REHMANI", "ABDUL REHMAN")   # whole words only

@@ -31,7 +31,13 @@ def is_self_transfer(text: str, owner_name: Optional[str]) -> bool:
     if not owner_name:
         return False
     body = GREETING.sub("", text).upper()
-    return any(n.strip().upper() in body for n in owner_name.split(",") if n.strip())
+    for name in owner_name.split(","):
+        name = " ".join(name.split()).upper()
+        if len(name.split()) < 2:      # one word like "ABDUL" would also match "ABDUL AZIZ"
+            continue
+        if re.search(r"(?<![A-Z])" + re.escape(name) + r"(?![A-Z])", body):
+            return True
+    return False
 
 
 def final_category(text_category: str, text: str, owner_name: Optional[str]) -> str:
