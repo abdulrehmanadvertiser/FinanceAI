@@ -71,16 +71,18 @@ def synthetic_rows():
         yield s["text"], gold, s["template_id"]
 
 
-def real_rows():
-    folder = ROOT / "ml/datasets/real"
-    for gold_file in sorted(folder.glob("*_gold.jsonl")):
-        texts = (folder / gold_file.name.replace("_gold.jsonl", "_anonymized.txt")) \
-            .read_text(encoding="utf-8").splitlines()
-        for line in open(gold_file, encoding="utf-8"):
-            g = json.loads(line)
-            yield texts[g["line"] - 1], g, f"{gold_file.stem}:{g['line']}"
+def real_rows(gold_file):
+    texts = (gold_file.parent / gold_file.name.replace("_gold.jsonl", "_anonymized.txt")) \
+        .read_text(encoding="utf-8").splitlines()
+    for line in open(gold_file, encoding="utf-8"):
+        g = json.loads(line)
+        yield texts[g["line"] - 1], g, f"{gold_file.stem}:{g['line']}"
 
 
 if __name__ == "__main__":
     report("SYNTHETIC", list(synthetic_rows()))
-    report("REAL (hand-labeled)", list(real_rows()))
+    folder = ROOT / "ml/datasets/real"
+    for gold_file in sorted(folder.glob("real_sms_batch*_gold.jsonl")):
+        if "_ner_" in gold_file.name:
+            continue
+        report(f"REAL {gold_file.stem}", list(real_rows(gold_file)))

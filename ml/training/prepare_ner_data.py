@@ -2,7 +2,8 @@
 Convert the labeled JSONL data into spaCy's binary training format (.spacy).
 
   synthetic (3000) --> split 80 / 10 / 10 --> train.spacy / dev.spacy / test.spacy
-  real hand-labeled (20)                  --> real.spacy        (never trained on)
+  real hand-labeled batch 1 (20, JazzCash) --> real.spacy       (never trained on)
+  real batch 2 (23, Meezan, unseen format)  --> real2.spacy      (never trained on)
   unseen-format challenge (3)             --> challenge.spacy   (never trained on)
 
 The split is STRATIFIED by template: every message format appears in train,
@@ -60,11 +61,14 @@ def main(seed=42):
         train += recs[:a]; dev += recs[a:b]; test += recs[b:]
 
     real = read_jsonl(ROOT / "ml/datasets/real/real_sms_batch1_ner_gold.jsonl")
+    # Batch 2 = Meezan Bank + Telenor: formats the system has NEVER seen. Test only.
+    real2 = read_jsonl(ROOT / "ml/datasets/real/real_sms_batch2_ner_gold.jsonl")
     challenge = read_jsonl(ROOT / "ml/datasets/challenge/unseen_formats_ner_gold.jsonl")
 
     OUT.mkdir(parents=True, exist_ok=True)
     for name, recs in [("train", train), ("dev", dev), ("test", test),
-                       ("real", real), ("challenge", challenge)]:
+                       ("real", real), ("real2", real2),
+                       ("challenge", challenge)]:
         to_docbin(recs).to_disk(OUT / f"{name}.spacy")
         print(f"{name:<10} {len(recs):>5} docs -> {(OUT / f'{name}.spacy').relative_to(ROOT)}")
 

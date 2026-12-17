@@ -3,7 +3,8 @@ Evaluate the trained spaCy NER model.
 
 Reports precision / recall / F1 for every entity label on:
   test       - 304 held-out synthetic messages (same formats as training)
-  real       - 20 REAL anonymized messages, labels written by hand
+  real       - 20 REAL anonymized JazzCash/bank messages (formats used in templates)
+  real2      - 23 REAL Meezan Bank + Telenor messages (formats NEVER seen)
   challenge  - 3 messages in formats the model has NEVER seen
 
   precision = of the entities the model found, how many were correct
@@ -58,5 +59,6 @@ if __name__ == "__main__":
     nlp = spacy.load(args.model)
     evaluate(nlp, "test")
     evaluate(nlp, "real")
+    evaluate(nlp, "real2")
     print("\nPer-entity view of the unseen formats (OK / MISS = not found / WRONG = wrong span or label):")
     show(evaluate(nlp, "challenge"))
