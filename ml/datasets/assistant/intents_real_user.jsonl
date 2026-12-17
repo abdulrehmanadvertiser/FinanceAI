@@ -3,3 +3,12 @@
 {"text": "WHICH IS MY MOST SMALL TRANSACTION?", "intent": "extreme_transaction"}
 {"text": "KLL KI DATE MN KITNA KHARCH HOA?", "intent": "spending_total"}
 {"text": "AJ KITNA KHARACH HOAA?", "intent": "spending_total"}
+{"text": "hey", "intent": "help"}
+{"text": "What is my balance?", "intent": "last_balance"}
+{"text": "khane pr last 7 days mn kitna khrach hoa?", "intent": "spending_total"}
+{"text": "mujhy 7 days ki tafseel btao", "intent": "category_breakdown"}
+{"text": "lasst 7 days mn kin kin category mn khrach hoa our kin mn khrach nai hoa?", "intent": "category_breakdown"}
+{"text": "what is the largest transaction i made in last 7 days?", "intent": "extreme_transaction"}
+{"text": "what is the smallest transaction i made in last 7 days?", "intent": "extreme_transaction"}
+{"text": "where i paid my most of the money in this month/", "intent": "top_payees"}
+{"text": "what is the expense that i should not make/", "intent": "out_of_scope"}

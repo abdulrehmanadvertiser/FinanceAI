@@ -39,7 +39,7 @@ recent_transactions       1.00      0.80      0.89         5
 'show me my single biggest spend': true=extreme_transaction pred=category_breakdown
 ```
 
-## Real questions typed by the user (5, never trained on)
+## Real questions typed by the user (14, never trained on)
 Accuracy: 100.0%
 ```
 OK   'hi': true=help pred=help
@@ -47,4 +47,13 @@ OK   'WHERE I MADE THE LARGGEST TRANSACTION?': true=extreme_transaction pred=ext
 OK   'WHICH IS MY MOST SMALL TRANSACTION?': true=extreme_transaction pred=extreme_transaction
 OK   'KLL KI DATE MN KITNA KHARCH HOA?': true=spending_total pred=spending_total
 OK   'AJ KITNA KHARACH HOAA?': true=spending_total pred=spending_total
+OK   'hey': true=help pred=help
+OK   'What is my balance?': true=last_balance pred=last_balance
+OK   'khane pr last 7 days mn kitna khrach hoa?': true=spending_total pred=spending_total
+OK   'mujhy 7 days ki tafseel btao': true=category_breakdown pred=category_breakdown
+OK   'lasst 7 days mn kin kin category mn khrach hoa our kin mn khrach nai hoa?': true=category_breakdown pred=category_breakdown
+OK   'what is the largest transaction i made in last 7 days?': true=extreme_transaction pred=extreme_transaction
+OK   'what is the smallest transaction i made in last 7 days?': true=extreme_transaction pred=extreme_transaction
+OK   'where i paid my most of the money in this month/': true=top_payees pred=top_payees
+OK   'what is the expense that i should not make/': true=out_of_scope pred=out_of_scope
 ```

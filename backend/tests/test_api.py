@@ -147,6 +147,13 @@ def test_assistant(client):
     assert r["intent"] == "out_of_scope" and r["data"] is None
 
 
+def extract_period_label(q):
+    from datetime import date
+    from app.nlp.query_parser import extract_period
+    p = extract_period(q, date(2026, 3, 10))
+    return p and p["label"]
+
+
 def test_assistant_spelling_and_extremes(client):
     from app.services.assistant import _intent_model
     if _intent_model() is None:
@@ -163,3 +170,8 @@ def test_assistant_spelling_and_extremes(client):
     assert r["intent"] == "extreme_transaction" and r["data"]["transaction"]["amount"] == 5000
     r = ask("sab se chhoti payment is mahine")
     assert r["data"]["order"] == "smallest" and r["data"]["transaction"]["amount"] == 90
+    r = ask("what is the smallest transaction i made this month?")      # bug found by the user
+    assert r["data"]["order"] == "smallest" and r["data"]["transaction"]["amount"] == 90
+    r = ask("lasst 7 days mn kitna khrach hoa")                          # 'lasst' typo
+    assert r["period"]["label"] == "last 7 days"
+    assert extract_period_label("mujhy 7 days ki tafseel btao") == "last 7 days"   # no 'last' at all

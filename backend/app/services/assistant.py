@@ -17,7 +17,7 @@ from functools import lru_cache
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..config import INTENT_MODEL_PATH
+from ..config import CATEGORIES, INTENT_MODEL_PATH
 from ..models import Transaction
 from ..nlp.query_parser import (detect_language, extract_category, extract_counterparty, extract_limit,
                                 extract_period, squeeze, _month)
@@ -25,8 +25,11 @@ from . import reports
 
 # Below this the classifier is guessing. Real use showed answers at 34-39% were
 # wrong, so we ask the user to rephrase instead of answering confidently.
-MIN_CONFIDENCE = 0.45
-SMALLEST_WORDS = r"\b(small\w*|least|lowest|minimum|min|kam|cho?ti|chhoti|chota|chhota)\b"
+MIN_CONFIDENCE = 0.35
+EXPENSE_CATEGORIES = [c for c in CATEGORIES if c not in ("Income", "Self Transfer", "Transfer", "Other")]
+# matched against squeeze(question): "smallest" becomes "smalest", "chhoti" becomes "choti"
+SMALLEST_WORDS = r"\b(smal\w*|least|lowest|minimum|min|kam|ch?h?ot[ia]|tiniest)\b"
+UNSURE_BELOW = 0.55   # between MIN_CONFIDENCE and this: answer, but say what we understood
 
 
 @lru_cache(maxsize=1)
@@ -94,6 +97,21 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
                      "I'm not sure I understood (only {:.0%} confident), so I won't guess. Try rephrasing, e.g. "
                      "\"How much did I spend on food this month?\"".format(conf))
 
+    understood = {"spending_total": ("spending", "kharch"), "income_total": ("money received", "aamdan"),
+                  "category_breakdown": ("spending by category", "category ka kharch"),
+                  "top_payees": ("who you paid most", "kis ko sab se zyada diya"),
+                  "recent_transactions": ("recent transactions", "aakhri transactions"),
+                  "compare_months": ("month comparison", "mahinon ka muqabla"),
+                  "last_balance": ("balance", "balance"), "extreme_transaction": ("largest/smallest payment", "sab se bari/chhoti payment")}
+    _reply = reply
+
+    def reply(text, data=None, period_used=None):          # noqa: F811
+        if conf < UNSURE_BELOW and intent in understood:
+            en, u = understood[intent]
+            text = (f"Mera khayal hai aap {u} poochh rahe hain. " if ur else
+                    f"I think you're asking about {en}. ") + text
+        return _reply(text, data, period_used)
+
     # When the question names no period we use this month - and SAY so.
     def note_default(text):
         if period is None:
@@ -139,9 +157,14 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
         if not s["by_category"]:
             return reply(f"{_label(p, lang).capitalize()} koi kharch nahi mila." if ur else f"No spending found {p['label']}.", s, p)
         top = ", ".join(f"{c['category']} {rs(c['amount'])} ({c['share']:.0%})" for c in s["by_category"][:3])
-        return reply((f"{_label(p, lang).capitalize()} kul kharch {rs(s['expense'])}. Sab se zyada: {top}." if ur else
-                      f"{p['label'].capitalize()} you spent {rs(s['expense'])} in total. Biggest: {top}."),
-                     {"expense": s["expense"], "by_category": s["by_category"]}, p)
+        spent_in = {c["category"] for c in s["by_category"]}
+        none = [c for c in EXPENSE_CATEGORIES if c not in spent_in]
+        text = (f"{_label(p, lang).capitalize()} kul kharch {rs(s['expense'])}. Sab se zyada: {top}." if ur else
+                f"{p['label'].capitalize()} you spent {rs(s['expense'])} in total. Biggest: {top}.")
+        if none:
+            text += (f" In mein koi kharch nahi: {', '.join(none)}." if ur else f" Nothing spent on: {', '.join(none)}.")
+        return reply(note_default(text), {"expense": s["expense"], "by_category": s["by_category"],
+                                          "no_spending": none}, p)
 
     if intent == "top_payees":
         p = period or this_month
@@ -149,8 +172,8 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
         if not s["top_counterparties"]:
             return reply("Is muddat mein koi payment nahi mili." if ur else f"No payments found {p['label']}.", s, p)
         top = ", ".join(f"{c['counterparty']} {rs(c['amount'])}" for c in s["top_counterparties"][:3])
-        return reply((f"{_label(p, lang).capitalize()} sab se zyada paise: {top}." if ur else
-                      f"{p['label'].capitalize()} you paid most to: {top}."),
+        return reply(note_default(f"{_label(p, lang).capitalize()} sab se zyada paise: {top}." if ur else
+                                  f"{p['label'].capitalize()} you paid most to: {top}."),
                      {"top_counterparties": s["top_counterparties"]}, p)
 
     if intent == "recent_transactions":

@@ -63,7 +63,8 @@ def extract_period(q: str, today: date) -> Optional[dict]:
     n = squeeze(q)          # for Roman Urdu words (English words keep their double letters: "week")
     week_start = today - timedelta(days=today.weekday())
 
-    m = re.search(r"(?:last|pichle|pichhle|guzishta)\s+(\d{1,3})\s+(?:days?|din)", q)
+    # "last 7 days", "lasst 7 days", "pichle 7 din", or just "7 days"
+    m = re.search(r"(?:(?:last|past|pichl[ei]|guzishta)\s+)?\b(\d{1,3})\s+(?:days?|din)\b", n)
     if m:
         n = int(m.group(1))
         return {"start": today - timedelta(days=n - 1), "end": today, "label": f"last {n} days"}
@@ -72,15 +73,15 @@ def extract_period(q: str, today: date) -> Optional[dict]:
     if re.search(r"\byesterday\b", q) or re.search(r"\b(kal|kl)\b", n):
         y = today - timedelta(days=1)
         return {"start": y, "end": y, "label": "yesterday"}
-    if re.search(r"\b(last|previous)\s+week\b", q) or re.search(r"\bpichl[ei]\s+haft[ea]\b", n):
+    if re.search(r"\b(last|previous)\s+week\b", q) or re.search(r"\blast\s+wek\b", n) or re.search(r"\bpichl[ei]\s+haft[ea]\b", n):
         return {"start": week_start - timedelta(days=7), "end": week_start - timedelta(days=1), "label": "last week"}
     if re.search(r"\bthis\s+week\b", q) or re.search(r"\bis\s+haft[ea]\b", n):
         return {"start": week_start, "end": today, "label": "this week"}
-    if re.search(r"\b(last|previous)\s+month\b", q) or re.search(r"\bpichl[ei]\s+mahin[aey]+\b", n):
+    if re.search(r"\b(last|previous)\s+month\b", n) or re.search(r"\bpichl[ei]\s+mahin[aey]+\b", n):
         s, e = _month(*(((today.replace(day=1) - timedelta(days=1)).year,
                          (today.replace(day=1) - timedelta(days=1)).month)))
         return {"start": s, "end": e, "label": "last month"}
-    if re.search(r"\bthis\s+month\b", q) or re.search(r"\bis\s+mahin[aey]+\b", n):
+    if re.search(r"\bthis\s+month\b", n) or re.search(r"\bis\s+mahin[aey]+\b", n):
         s, e = _month(today.year, today.month)
         return {"start": s, "end": e, "label": "this month"}
     if re.search(r"\bthis\s+year\b", q) or re.search(r"\bis\s+sal\b", n):
