@@ -15,6 +15,7 @@ DATABASE_URL = os.getenv(
     f"sqlite:///{(DATA_DIR / 'financeai.db').as_posix()}",
 )
 NER_MODEL_PATH = Path(os.getenv("FINANCEAI_NER_MODEL", ROOT / "ml/models/ner_v2_seed1/model-best"))
+INTENT_MODEL_PATH = Path(os.getenv("FINANCEAI_INTENT_MODEL", ROOT / "ml/models/intent_clf.joblib"))
 CATEGORY_MODEL_PATH = Path(os.getenv("FINANCEAI_CATEGORY_MODEL", ROOT / "ml/models/category_clf.joblib"))
 
 CATEGORIES = [

@@ -1,0 +1,142 @@
+{"text": "how much did I spend this month", "intent": "spending_total"}
+{"text": "how much money did i spend", "intent": "spending_total"}
+{"text": "total spending this month", "intent": "spending_total"}
+{"text": "how much did I spend on food", "intent": "spending_total"}
+{"text": "what did I spend last month", "intent": "spending_total"}
+{"text": "my expenses this week", "intent": "spending_total"}
+{"text": "how much have I spent today", "intent": "spending_total"}
+{"text": "total expense in november", "intent": "spending_total"}
+{"text": "how much did i pay to KFC", "intent": "spending_total"}
+{"text": "spending on transport last month", "intent": "spending_total"}
+{"text": "how much went on bills", "intent": "spending_total"}
+{"text": "what are my total expenses", "intent": "spending_total"}
+{"text": "how much did I spend yesterday", "intent": "spending_total"}
+{"text": "money spent on shopping this year", "intent": "spending_total"}
+{"text": "my spending in the last 7 days", "intent": "spending_total"}
+{"text": "is mahine kitna kharch hua", "intent": "spending_total"}
+{"text": "maine kitne paise kharch kiye", "intent": "spending_total"}
+{"text": "khane par kitna kharch hua", "intent": "spending_total"}
+{"text": "pichle mahine kitna kharch kiya", "intent": "spending_total"}
+{"text": "aaj kitna kharch hua", "intent": "spending_total"}
+{"text": "is hafte ka kharcha kitna hai", "intent": "spending_total"}
+{"text": "petrol par kitne paise lage", "intent": "spending_total"}
+{"text": "bills par kitna gaya", "intent": "spending_total"}
+{"text": "total kharcha batao", "intent": "spending_total"}
+{"text": "kal kitna kharch kiya", "intent": "spending_total"}
+{"text": "shopping pe kitna kharch hua", "intent": "spending_total"}
+{"text": "careem ko kitne paise diye", "intent": "spending_total"}
+{"text": "mera kharcha kitna hua is saal", "intent": "spending_total"}
+{"text": "how much did I receive this month", "intent": "income_total"}
+{"text": "how much money came in", "intent": "income_total"}
+{"text": "total income last month", "intent": "income_total"}
+{"text": "what is my income", "intent": "income_total"}
+{"text": "how much did I earn", "intent": "income_total"}
+{"text": "money received this week", "intent": "income_total"}
+{"text": "how much was credited", "intent": "income_total"}
+{"text": "total received in november", "intent": "income_total"}
+{"text": "how much did i get from my father", "intent": "income_total"}
+{"text": "income this year", "intent": "income_total"}
+{"text": "is mahine kitne paise aaye", "intent": "income_total"}
+{"text": "kitni aamdani hui", "intent": "income_total"}
+{"text": "mujhe kitne paise mile", "intent": "income_total"}
+{"text": "pichle mahine kitna aaya", "intent": "income_total"}
+{"text": "account mein kitne paise aaye", "intent": "income_total"}
+{"text": "total income batao", "intent": "income_total"}
+{"text": "kitne paise receive hue", "intent": "income_total"}
+{"text": "salary kitni aayi", "intent": "income_total"}
+{"text": "where did my money go", "intent": "category_breakdown"}
+{"text": "spending by category", "intent": "category_breakdown"}
+{"text": "show my expenses by category", "intent": "category_breakdown"}
+{"text": "which category did i spend the most on", "intent": "category_breakdown"}
+{"text": "breakdown of my spending", "intent": "category_breakdown"}
+{"text": "what did i spend money on", "intent": "category_breakdown"}
+{"text": "category wise expenses last month", "intent": "category_breakdown"}
+{"text": "where am i spending the most", "intent": "category_breakdown"}
+{"text": "biggest expense category", "intent": "category_breakdown"}
+{"text": "paise kahan kharch hue", "intent": "category_breakdown"}
+{"text": "category wise kharcha dikhao", "intent": "category_breakdown"}
+{"text": "sab se zyada kis cheez par kharch hua", "intent": "category_breakdown"}
+{"text": "mera paisa kahan ja raha hai", "intent": "category_breakdown"}
+{"text": "kharche ki tafseel batao", "intent": "category_breakdown"}
+{"text": "kis category mein zyada kharch hua", "intent": "category_breakdown"}
+{"text": "who did i pay the most", "intent": "top_payees"}
+{"text": "top merchants", "intent": "top_payees"}
+{"text": "which shops did i pay most", "intent": "top_payees"}
+{"text": "who received most of my money", "intent": "top_payees"}
+{"text": "top people i sent money to", "intent": "top_payees"}
+{"text": "biggest payments by person", "intent": "top_payees"}
+{"text": "where did i pay the most money", "intent": "top_payees"}
+{"text": "list my top payees", "intent": "top_payees"}
+{"text": "sab se zyada paise kis ko diye", "intent": "top_payees"}
+{"text": "kis ko sab se zyada bheja", "intent": "top_payees"}
+{"text": "top dukan kaun si hai", "intent": "top_payees"}
+{"text": "kis ko kitne paise bheje", "intent": "top_payees"}
+{"text": "sab se zyada kis dukan par kharch kiya", "intent": "top_payees"}
+{"text": "show my last transactions", "intent": "recent_transactions"}
+{"text": "recent transactions", "intent": "recent_transactions"}
+{"text": "show my last 5 payments", "intent": "recent_transactions"}
+{"text": "list transactions from yesterday", "intent": "recent_transactions"}
+{"text": "what were my latest expenses", "intent": "recent_transactions"}
+{"text": "show payments to careem", "intent": "recent_transactions"}
+{"text": "show me today's transactions", "intent": "recent_transactions"}
+{"text": "last few transactions please", "intent": "recent_transactions"}
+{"text": "show all food transactions", "intent": "recent_transactions"}
+{"text": "meri aakhri transactions dikhao", "intent": "recent_transactions"}
+{"text": "aaj ki transactions dikhao", "intent": "recent_transactions"}
+{"text": "pichli 5 payments dikhao", "intent": "recent_transactions"}
+{"text": "recent lena dena dikhao", "intent": "recent_transactions"}
+{"text": "kal ki transactions batao", "intent": "recent_transactions"}
+{"text": "khane wali transactions dikhao", "intent": "recent_transactions"}
+{"text": "compare this month with last month", "intent": "compare_months"}
+{"text": "did i spend more than last month", "intent": "compare_months"}
+{"text": "am i spending more or less", "intent": "compare_months"}
+{"text": "how does this month compare", "intent": "compare_months"}
+{"text": "spending this month vs last month", "intent": "compare_months"}
+{"text": "is my spending going up", "intent": "compare_months"}
+{"text": "compare my expenses with previous month", "intent": "compare_months"}
+{"text": "is mahine zyada kharch hua ya pichle mahine", "intent": "compare_months"}
+{"text": "pichle mahine se muqabla karo", "intent": "compare_months"}
+{"text": "kya main zyada kharch kar raha hoon", "intent": "compare_months"}
+{"text": "is mahine aur pichle mahine ka farq batao", "intent": "compare_months"}
+{"text": "kharcha barha ya kam hua", "intent": "compare_months"}
+{"text": "what is my balance", "intent": "last_balance"}
+{"text": "current balance", "intent": "last_balance"}
+{"text": "how much money do i have left", "intent": "last_balance"}
+{"text": "show my account balance", "intent": "last_balance"}
+{"text": "what's my jazzcash balance", "intent": "last_balance"}
+{"text": "remaining balance", "intent": "last_balance"}
+{"text": "how much is in my wallet", "intent": "last_balance"}
+{"text": "mera balance kitna hai", "intent": "last_balance"}
+{"text": "account mein kitne paise bache hain", "intent": "last_balance"}
+{"text": "balance batao", "intent": "last_balance"}
+{"text": "wallet mein kitna hai", "intent": "last_balance"}
+{"text": "kitne paise baqi hain", "intent": "last_balance"}
+{"text": "hello", "intent": "help"}
+{"text": "hi", "intent": "help"}
+{"text": "help", "intent": "help"}
+{"text": "what can you do", "intent": "help"}
+{"text": "how do i use this", "intent": "help"}
+{"text": "what can i ask you", "intent": "help"}
+{"text": "assalam o alaikum", "intent": "help"}
+{"text": "salam", "intent": "help"}
+{"text": "tum kya kar sakte ho", "intent": "help"}
+{"text": "madad chahiye", "intent": "help"}
+{"text": "kya poochh sakta hoon", "intent": "help"}
+{"text": "hey there", "intent": "help"}
+{"text": "good morning", "intent": "help"}
+{"text": "should i buy bitcoin", "intent": "out_of_scope"}
+{"text": "which stock should i invest in", "intent": "out_of_scope"}
+{"text": "what is the weather today", "intent": "out_of_scope"}
+{"text": "tell me a joke", "intent": "out_of_scope"}
+{"text": "who is the prime minister", "intent": "out_of_scope"}
+{"text": "write me a poem", "intent": "out_of_scope"}
+{"text": "give me a loan", "intent": "out_of_scope"}
+{"text": "how do i hack a bank account", "intent": "out_of_scope"}
+{"text": "what is the dollar rate", "intent": "out_of_scope"}
+{"text": "recommend a good phone", "intent": "out_of_scope"}
+{"text": "bitcoin khareedun ya nahi", "intent": "out_of_scope"}
+{"text": "mausam kaisa hai", "intent": "out_of_scope"}
+{"text": "koi joke sunao", "intent": "out_of_scope"}
+{"text": "mujhe loan chahiye", "intent": "out_of_scope"}
+{"text": "kaun sa share khareedun", "intent": "out_of_scope"}
+{"text": "cricket score kya hai", "intent": "out_of_scope"}

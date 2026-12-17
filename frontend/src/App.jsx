@@ -4,9 +4,11 @@ import Dashboard from './pages/Dashboard'
 import AddMessages from './pages/AddMessages'
 import Transactions from './pages/Transactions'
 import Settings from './pages/Settings'
+import Assistant from './pages/Assistant'
 
 const PAGES = [
   { id: 'dashboard', label: 'Dashboard', component: Dashboard },
+  { id: 'assistant', label: 'Assistant', component: Assistant },
   { id: 'add', label: 'Add SMS', component: AddMessages },
   { id: 'transactions', label: 'Transactions', component: Transactions },
   { id: 'settings', label: 'Settings', component: Settings },

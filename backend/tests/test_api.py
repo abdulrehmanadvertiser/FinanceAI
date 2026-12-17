@@ -121,3 +121,27 @@ def test_self_transfer_name_matching():
     assert not is_self_transfer(msg, "ABDUL REHMAN")
     assert is_self_transfer(msg.replace("ABDUL AZIZ", "ABDUL REHMAN"), "abdur rehman, Abdul  Rehman")
     assert not is_self_transfer("Rs 100 sent to ABDUL REHMANI", "ABDUL REHMAN")   # whole words only
+
+
+def test_assistant(client):
+    from app.services.assistant import _intent_model
+    if _intent_model() is None:
+        pytest.skip("intent model not trained yet (python ml/training/train_intent_clf.py)")
+    # Feb 2026 is used only by this test
+    for amount, cat, day, d in [(400, "Food", "2026-02-03", "debit"), (600, "Food", "2026-02-10", "debit"),
+                                (1500, "Transportation", "2026-02-11", "debit"), (30000, "Income", "2026-02-01", "credit")]:
+        client.post("/api/transactions", json={"amount": amount, "direction": d, "txn_date": day, "category": cat})
+    ask = lambda q: client.post("/api/assistant/ask", json={"question": q, "today": "2026-02-20"}).json()
+
+    r = ask("is mahine khane par kitna kharch hua")
+    assert r["intent"] == "spending_total" and r["language"] == "ur" and r["category"] == "Food"
+    assert r["data"]["total"] == 1000 and "Rs 1,000" in r["answer"]
+
+    r = ask("How much did I spend this month?")
+    assert r["data"]["total"] == 2500 and r["language"] == "en"
+
+    r = ask("how much did I receive this month")
+    assert r["intent"] == "income_total" and r["data"]["total"] == 30000
+
+    r = ask("should i buy bitcoin")
+    assert r["intent"] == "out_of_scope" and r["data"] is None

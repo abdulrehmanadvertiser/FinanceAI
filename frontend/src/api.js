@@ -33,6 +33,7 @@ export const api = {
   remove: (id) => request(`/api/transactions/${id}`, { method: 'DELETE' }),
   overview: (refDate) => request('/api/reports/overview' + qs({ ref_date: refDate })),
   timeseries: (params) => request('/api/reports/timeseries' + qs(params)),
+  ask: (question) => request('/api/assistant/ask', { method: 'POST', body: { question } }),
 }
 
 // ---- small shared helpers ---------------------------------------------------

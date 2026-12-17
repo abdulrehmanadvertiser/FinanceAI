@@ -1,0 +1,44 @@
+{"text": "what was my total spend in december", "intent": "spending_total"}
+{"text": "how much cash did i blow this week", "intent": "spending_total"}
+{"text": "expenses for groceries this month", "intent": "spending_total"}
+{"text": "pichle hafte kitna kharch kiya", "intent": "spending_total"}
+{"text": "khane pe is mahine kitna laga", "intent": "spending_total"}
+{"text": "total spent on fuel", "intent": "spending_total"}
+{"text": "kitna kharcha hua aaj tak is mahine", "intent": "spending_total"}
+{"text": "how much did i spend at mcdonalds", "intent": "spending_total"}
+{"text": "how much money was deposited this month", "intent": "income_total"}
+{"text": "total credits last month", "intent": "income_total"}
+{"text": "is hafte kitne paise aaye", "intent": "income_total"}
+{"text": "kitni income hui pichle mahine", "intent": "income_total"}
+{"text": "what came into my account in november", "intent": "income_total"}
+{"text": "split my spending into categories", "intent": "category_breakdown"}
+{"text": "what categories take most of my money", "intent": "category_breakdown"}
+{"text": "kharche categories mein dikhao", "intent": "category_breakdown"}
+{"text": "kis cheez pe sab se zyada paisa gaya", "intent": "category_breakdown"}
+{"text": "show category totals", "intent": "category_breakdown"}
+{"text": "who gets most of my money", "intent": "top_payees"}
+{"text": "top 3 merchants this month", "intent": "top_payees"}
+{"text": "sab se zyada payment kis ko ki", "intent": "top_payees"}
+{"text": "kin logon ko sab se zyada paise diye", "intent": "top_payees"}
+{"text": "my biggest recipients", "intent": "top_payees"}
+{"text": "latest 10 transactions", "intent": "recent_transactions"}
+{"text": "show what i paid yesterday", "intent": "recent_transactions"}
+{"text": "aakhri 3 transactions", "intent": "recent_transactions"}
+{"text": "kal ke payments dikhao", "intent": "recent_transactions"}
+{"text": "list my recent spending", "intent": "recent_transactions"}
+{"text": "is this month better than last month", "intent": "compare_months"}
+{"text": "compare december and november spending", "intent": "compare_months"}
+{"text": "kya is mahine kam kharch hua", "intent": "compare_months"}
+{"text": "pichle mahine ke muqable mein kharcha", "intent": "compare_months"}
+{"text": "how much is left in my account", "intent": "last_balance"}
+{"text": "balance kya hai", "intent": "last_balance"}
+{"text": "what is the latest balance", "intent": "last_balance"}
+{"text": "paise kitne bache", "intent": "last_balance"}
+{"text": "hi there", "intent": "help"}
+{"text": "what should i ask", "intent": "help"}
+{"text": "aap kya kar sakte hain", "intent": "help"}
+{"text": "salam bhai", "intent": "help"}
+{"text": "is gold a good investment", "intent": "out_of_scope"}
+{"text": "aaj ka match kaun jeeta", "intent": "out_of_scope"}
+{"text": "translate this to french", "intent": "out_of_scope"}
+{"text": "sona khareedna chahiye", "intent": "out_of_scope"}
