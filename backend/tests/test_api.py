@@ -33,6 +33,14 @@ def client():
         yield c
 
 
+def test_test_database_starts_empty(client):
+    # Bug found on the real laptop: the one-time "move the old database" step copied
+    # the user's real data into the TEST database. Tests must always start empty.
+    from app.services.backup import migrate_legacy_location
+    assert migrate_legacy_location() is None
+    assert client.get("/api/transactions").json() == []
+
+
 def test_health(client):
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["status"] == "ok"

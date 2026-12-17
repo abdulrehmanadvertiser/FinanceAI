@@ -25,6 +25,8 @@ DATABASE_URL = os.getenv(
     "FINANCEAI_DATABASE_URL",
     f"sqlite:///{(DATA_DIR / 'financeai.db').as_posix()}",
 )
+# True when a test or the user chose another database: then nothing is ever copied into it.
+DATABASE_LOCATION_OVERRIDDEN = any(k in os.environ for k in ("FINANCEAI_DATABASE_URL", "FINANCEAI_DATA_DIR"))
 # Old location (before the move out of OneDrive). Copied once to DATA_DIR if needed.
 LEGACY_DB_PATH = ROOT / "data" / "financeai.db"
 

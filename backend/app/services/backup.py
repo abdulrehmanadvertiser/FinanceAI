@@ -11,8 +11,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
-from ..config import (BACKUP_DIR, BACKUP_MIN_INTERVAL_MINUTES, BACKUPS_TO_KEEP, DATABASE_URL,
-                      LEGACY_DB_PATH)
+from ..config import (BACKUP_DIR, BACKUP_MIN_INTERVAL_MINUTES, BACKUPS_TO_KEEP, DATABASE_LOCATION_OVERRIDDEN,
+                      DATABASE_URL, LEGACY_DB_PATH)
 
 log = logging.getLogger("financeai.backup")
 
@@ -35,6 +35,8 @@ def migrate_legacy_location() -> Optional[str]:
     """If the database has moved (e.g. out of OneDrive) and the new file does not
     exist yet, copy the old one there. The old file is left untouched."""
     db = sqlite_file()
+    if DATABASE_LOCATION_OVERRIDDEN:        # tests / custom setups: never copy real data into them
+        return None
     if db is None or db.exists() or not LEGACY_DB_PATH.exists() or db.resolve() == LEGACY_DB_PATH.resolve():
         return None
     _copy(LEGACY_DB_PATH, db)
