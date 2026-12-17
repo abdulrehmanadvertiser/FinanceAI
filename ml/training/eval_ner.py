@@ -13,8 +13,7 @@ Reports precision / recall / F1 for every entity label on:
   F1        = harmonic mean of the two
 
 Run from the project root:
-    python ml/training/eval_ner.py
-    python ml/training/eval_ner.py --model ml/models/ner/model-best
+    python ml/training/eval_ner.py --version v2 --model ml/models/ner_v2_seed1/model-best
 """
 import argparse
 import sys
@@ -28,11 +27,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 import app.nlp.tokenizer  # noqa: E402,F401  (registers our custom tokenizer)
 
-DATA = ROOT / "ml" / "datasets" / "ner"
 
 
-def evaluate(nlp, name):
-    gold_docs = list(DocBin().from_disk(DATA / f"{name}.spacy").get_docs(nlp.vocab))
+def evaluate(nlp, name, data_dir):
+    gold_docs = list(DocBin().from_disk(data_dir / f"{name}.spacy").get_docs(nlp.vocab))
     examples = [Example(nlp(d.text), d) for d in gold_docs]
     scores = nlp.evaluate([Example(nlp.make_doc(d.text), d) for d in gold_docs])
     print(f"\n=== {name.upper()}: {len(gold_docs)} messages ===")
@@ -55,12 +53,12 @@ def show(examples, limit=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=str(ROOT / "ml/models/ner/model-best"))
+    ap.add_argument("--version", choices=["v1", "v2"], default="v2")
+    ap.add_argument("--model", default=None, help="default: ml/models/ner_<version>_seed1/model-best")
     args = ap.parse_args()
-    nlp = spacy.load(args.model)
-    evaluate(nlp, "test")
-    evaluate(nlp, "real")
-    evaluate(nlp, "real2")
-    evaluate(nlp, "real3")
+    data_dir = ROOT / "ml" / "datasets" / "ner" / args.version
+    nlp = spacy.load(args.model or ROOT / f"ml/models/ner_{args.version}_seed1/model-best")
+    for name in ["test", "real", "real2", "real3"]:
+        evaluate(nlp, name, data_dir)
     print("\nPer-entity view of the unseen formats (OK / MISS = not found / WRONG = wrong span or label):")
-    show(evaluate(nlp, "challenge"))
+    show(evaluate(nlp, "challenge", data_dir))

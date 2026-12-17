@@ -1,6 +1,10 @@
 """
 Rule-based (regular expression) information extraction for transaction SMS.
 
+v1: patterns written from real batch 1 (JazzCash + bank).
+v2: + what real batch 2 taught us (Meezan "as RAAST payment", dd-mm-yyyy dates,
+    "purchased"). Nothing was added from batch 3 (Easypaisa) - that is the test set.
+
 Regex is the right tool for fields with a FIXED SHAPE: amounts, dates, times,
 transaction IDs, channels, fees and balances. Names of people and merchants
 have no fixed shape, so they are left to the spaCy NER model (next stage).
@@ -17,15 +21,17 @@ NUM = r"\d[\d,]*(?:\.\d+)?"          # 1,000.00 | 930 | 93.0
 CUR = r"(?:PKR|Rs\.?)"               # PKR | Rs. | Rs
 
 # ---- patterns ---------------------------------------------------------------
-RE_AMOUNT  = re.compile(rf"\b{CUR}\s?{NUM}")
+RE_AMOUNT  = re.compile(rf"\b{CUR}\s?{NUM}", re.I)
 RE_FEE     = re.compile(rf"\bFee:?\s*(?:{CUR}\s?)?{NUM}", re.I)
 RE_BALANCE = re.compile(rf"\bBalance:?\s*{CUR}\s?{NUM}", re.I)
-RE_DATE    = re.compile(r"\b(\d{1,2}-[A-Za-z]{3}-\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4})\b")
+RE_DATE    = re.compile(r"\b(\d{1,2}-[A-Za-z]{3}-\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{4}"
+                        r"|\d{1,2}-\d{1,2}-\d{4})\b")          # v2: 17-12-2026 (batch 2)
 RE_TIME    = re.compile(r"\b(\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AaPp][Mm])?)\b")
 RE_TXN_ID  = re.compile(r"\b(?:TID|Txn\s?ID|Trx\s?ID)\s*:\s*(\d+)", re.I)
 RE_CHANNEL = re.compile(r"\bvia\s+(Raast|1Link|IBFT|JazzCash|QR\s?Code)\b", re.I)
+RE_CHANNEL_AS = re.compile(r"\bas\s+(Raast|1Link|IBFT)\s+payment\b", re.I)   # v2: Meezan
 RE_CREDIT  = re.compile(r"\b(received|credited|deposited)\b", re.I)
-RE_DEBIT   = re.compile(r"\b(sent|paid|debited|transferred)\b", re.I)
+RE_DEBIT   = re.compile(r"\b(sent|paid|debited|transferred|purchased)\b", re.I)  # v2: +purchased
 
 
 @dataclass
@@ -73,7 +79,7 @@ def extract(text: str) -> Extraction:
 
     # The channel is the LAST "via X" (e.g. "...via Raast from **2130" has one,
     # "...paid via JazzCash, A/C" has one; we take the last to be safe).
-    channels = RE_CHANNEL.findall(text)
+    channels = RE_CHANNEL.findall(text) or RE_CHANNEL_AS.findall(text)
     if channels:
         out.channel = normalize_channel(channels[-1])
 

@@ -27,13 +27,15 @@ def parse_amount(raw: str) -> Optional[float]:
 
 
 # Pakistani messages use DAY first (10/12/2026 = 10 December), never month first.
-DATE_FORMATS = ["%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y"]
+DATE_FORMATS = ["%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y",
+                "%d-%m-%Y"]          # v2: seen in real batch 2 (Telenor: 17-12-2026)
 
 def parse_date(raw: str) -> Optional[str]:
     """Any supported date format -> ISO 'YYYY-MM-DD'."""
+    raw = raw.strip().rstrip(".,")
     for fmt in DATE_FORMATS:
         try:
-            return datetime.strptime(raw.strip(), fmt).strftime("%Y-%m-%d")
+            return datetime.strptime(raw, fmt).strftime("%Y-%m-%d")
         except ValueError:
             continue
     return None
@@ -54,5 +56,7 @@ def parse_time(raw: str) -> Optional[str]:
 CHANNELS = {"raast": "RAAST", "1link": "1LINK", "ibft": "IBFT",
             "jazzcash": "JAZZCASH", "qr code": "QR", "qrcode": "QR"}
 
-def normalize_channel(raw: str) -> Optional[str]:
-    return CHANNELS.get(raw.strip().lower())
+def normalize_channel(raw: Optional[str]) -> Optional[str]:
+    if raw is None:
+        return None
+    return CHANNELS.get(raw.strip().rstrip(".,").lower())

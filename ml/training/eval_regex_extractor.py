@@ -57,12 +57,12 @@ def report(title, rows):
             print(f"    [{src}] gold={g!r} pred={p!r}\n      {t}")
 
 
-def synthetic_rows():
-    path = ROOT / "ml/datasets/synthetic/sms_synthetic.jsonl"
+def synthetic_rows(version):
+    path = ROOT / f"ml/datasets/synthetic/sms_synthetic_{version}.jsonl"
     for line in open(path, encoding="utf-8"):
         s = json.loads(line)
         f = s["fields"]
-        txn_id = next(s["text"][a:b] for a, b, lab in s["entities"] if lab == "TXN_ID")
+        txn_id = next((s["text"][a:b] for a, b, lab in s["entities"] if lab == "TXN_ID"), None)
         gold = {
             "amount": f["amount"], "date": f["date"], "time": f["time"],
             "txn_id": txn_id, "channel": normalize_channel(f["channel"]),
@@ -80,7 +80,11 @@ def real_rows(gold_file):
 
 
 if __name__ == "__main__":
-    report("SYNTHETIC", list(synthetic_rows()))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", choices=["v1", "v2"], default="v2", help="which synthetic set")
+    args = ap.parse_args()
+    report(f"SYNTHETIC {args.version}", list(synthetic_rows(args.version)))
     folder = ROOT / "ml/datasets/real"
     for gold_file in sorted(folder.glob("real_sms_batch*_gold.jsonl")):
         if "_ner_" in gold_file.name:

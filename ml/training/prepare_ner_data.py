@@ -10,7 +10,8 @@ Convert the labeled JSONL data into spaCy's binary training format (.spacy).
 The split is STRATIFIED by template: every message format appears in train,
 dev and test in the same proportion. Fixed seed = same split every time.
 
-Run from the project root:  python ml/training/prepare_ner_data.py
+Output goes to ml/datasets/ner/<version>/ so v1 and v2 never mix.
+Run from the project root:  python ml/training/prepare_ner_data.py --version v2
 """
 import json
 import random
@@ -24,7 +25,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "backend"))
 from app.nlp.tokenizer import blank_nlp      # noqa: E402
 
-OUT = ROOT / "ml" / "datasets" / "ner"
 nlp = blank_nlp()
 
 
@@ -47,8 +47,9 @@ def read_jsonl(path):
     return [json.loads(l) for l in open(path, encoding="utf-8")]
 
 
-def main(seed=42):
-    synthetic = read_jsonl(ROOT / "ml/datasets/synthetic/sms_synthetic.jsonl")
+def main(version, seed=42):
+    synthetic = read_jsonl(ROOT / f"ml/datasets/synthetic/sms_synthetic_{version}.jsonl")
+    out_dir = ROOT / "ml" / "datasets" / "ner" / version
     by_template = defaultdict(list)
     for r in synthetic:
         by_template[r["template_id"]].append(r)
@@ -68,13 +69,16 @@ def main(seed=42):
     real3 = read_jsonl(ROOT / "ml/datasets/real/real_sms_batch3_ner_gold.jsonl")
     challenge = read_jsonl(ROOT / "ml/datasets/challenge/unseen_formats_ner_gold.jsonl")
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     for name, recs in [("train", train), ("dev", dev), ("test", test),
                        ("real", real), ("real2", real2), ("real3", real3),
                        ("challenge", challenge)]:
-        to_docbin(recs).to_disk(OUT / f"{name}.spacy")
-        print(f"{name:<10} {len(recs):>5} docs -> {(OUT / f'{name}.spacy').relative_to(ROOT)}")
+        to_docbin(recs).to_disk(out_dir / f"{name}.spacy")
+        print(f"{name:<10} {len(recs):>5} docs -> {(out_dir / f'{name}.spacy').relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--version", choices=["v1", "v2"], default="v2")
+    main(ap.parse_args().version)

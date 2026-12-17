@@ -20,14 +20,24 @@ Each generated sample has:
   template_id / template_source - which format produced it (real_format or
                   synthetic_format), so the report can be honest about data origin.
 
+Versions
+--------
+  v1 - the 10 templates built from real batch 1 (JazzCash + bank). 3000 samples.
+  v2 - v1 + 6 templates from real batch 2 (Meezan Bank, Telenor) + "format
+       mixing": dates, times, amounts and TID labels are randomly swapped
+       between the formats seen in batches 1-2, so the model cannot memorize
+       "this template always uses this date format". 4000 samples.
+       Batch 3 (Easypaisa) is NOT used anywhere here: it is the test set.
+
 Run (from the project root, with .venv active):
-    python ml/datagen/generate_sms.py
-    python ml/datagen/generate_sms.py --n 5000 --seed 7
+    python ml/datagen/generate_sms.py --version v2
+    python ml/datagen/generate_sms.py --version v1      (re-creates the v1 data exactly)
 Uses only the Python standard library.
 """
 import argparse
 import json
 import random
+import re
 import string
 from collections import Counter
 from datetime import datetime, timedelta
@@ -127,6 +137,25 @@ def iban():
 def phone():
     return "923" + digits(9)
 
+def dt_mon24(d): return d.strftime("%d-%b-%Y"), d.strftime("%H:%M")      # 10-Dec-2026, 16:42 (Meezan)
+def dt_dash(d):  return d.strftime("%d-%m-%Y"), d.strftime("%H:%M:%S")   # 17-12-2026 (Telenor)
+
+def initial_name(full):
+    """Meezan writes some names as initials: 'M.YOUSAF', 'K.'"""
+    parts = full.split()
+    if random.random() < 0.15:
+        return parts[0][0] + "."
+    return parts[0][0] + "." + parts[-1].upper()
+
+BUSINESS_SUFFIX = ["TRADERS", "CATTLE FARM AND COMMISSION AGENT", "ENTERPRISES",
+                   "GENERAL STORE", "AND SONS", "PETROLEUM SERVICES", "COTTON GINNERS"]
+
+def business_name():
+    return f"{random.choice(MALE_FIRST)} {random.choice(MALE_LAST)} {random.choice(BUSINESS_SUFFIX)}"
+
+def letters(n):
+    return "".join(random.choice(string.ascii_uppercase) for _ in range(n))
+
 # --------------------------------------------------------------------------
 # 3. Templates. Each one copies a REAL format, or is clearly marked synthetic.
 #    {field} = a slot that gets filled. LABELS says which slots are entities.
@@ -160,6 +189,24 @@ TEMPLATES = [
          pattern="{amount} mobile load sent to {account} ({merchant}) on {date} at {time}. TID:{txn_id} via {channel}"),
     dict(id="S3_jc_wallet_received", source="synthetic_format", weight=4,
          pattern="{amount} received from {person}, A/C: {account} on {date} at {time}. TID:{txn_id} via {channel}"),
+]
+
+
+# ---- v2: templates copied from REAL batch 2 (Meezan Bank + Telenor) ----
+TEMPLATES_V1 = TEMPLATES
+TEMPLATES_V2 = TEMPLATES_V1 + [
+    dict(id="M1_meezan_sent", source="real_format", weight=6,
+         pattern="{amount} sent to {person} (MBL AC from your A/C {own_account} on {date} at {time} TID:{txn_id} UAN 021111331331"),
+    dict(id="M2_meezan_raast_received", source="real_format", weight=8,
+         pattern="{amount} received from {person} AC# xxxPYMT {account} as {channel} payment to your AC# {own_full} of MEEZAN BANK LIMITED on {date} at {time}"),
+    dict(id="M3_meezan_wallet_sent", source="real_format", weight=6,
+         pattern="{amount} sent to {person} JAZZ-xxxCASH from your A/C {own_account} on {date} at {time} Fee: {fee} TID:{txn_id} UAN 021111331331"),
+    dict(id="M4_meezan_raast_sent", source="real_format", weight=6,
+         pattern="{amount} sent to {person} {account} as {channel} payment from your AC# {own_account} of MEEZAN BANK LIMITED on {date} at {time} TID:{txn_id}."),
+    dict(id="M5_meezan_received", source="real_format", weight=5,
+         pattern="{amount} received from {party} (MBL {account}) to your A/C {own_account} on {date} at {time} TID:{txn_id}"),
+    dict(id="T1_telenor_bundle", source="real_format", weight=4,
+         pattern="{merchant} Bundle for Prepaid number {account} of {amount} has been purchased on {date} Fee: {fee} , TID: {txn_id}"),
 ]
 
 
@@ -246,6 +293,57 @@ def fill(template_id, user_full):
                  channel="JazzCash", txn_id=digits(12))
         txn_type, category = "income", "Income"
 
+    elif template_id == "M1_meezan_sent":
+        a = random_amount(500, 200000)
+        date, time = dt_mon24(d)
+        self_transfer = random.random() < 0.2
+        v.update(amount=amt_pkr(a), person=user_full if self_transfer else person_name(),
+                 own_account="xxx" + digits(4), txn_id=digits(6))
+        txn_type, category = "expense", "Transfer"
+
+    elif template_id == "M2_meezan_raast_received":
+        a = random_amount(500, 300000)
+        date, time = dt_mon24(d)
+        self_transfer = random.random() < 0.2
+        v.update(amount=amt_pkr(a), person=initial_name(user_full if self_transfer else person_name()),
+                 account="PK" + digits(2) + letters(4) + digits(5), channel="RAAST",
+                 own_full="01" + digits(8))
+        txn_type, category = "income", "Income"
+
+    elif template_id == "M3_meezan_wallet_sent":
+        a = random_amount(500, 50000)
+        date, time = dt_mon24(d)
+        self_transfer = random.random() < 0.35      # real data: owner -> own JazzCash
+        v.update(amount=amt_pkr(a), person=user_full if self_transfer else person_name(),
+                 own_account="xxx" + digits(4), fee="Rs.0", txn_id=digits(6))
+        txn_type, category = "expense", "Transfer"
+
+    elif template_id == "M4_meezan_raast_sent":
+        a = random_amount(1000, 200000)
+        date, time = dt_mon24(d)
+        v.update(amount=amt_pkr(a), person=initial_name(person_name()),
+                 account="PK" + digits(2) + letters(4) + "xx" + digits(3), channel="RAAST",
+                 own_account="xxx" + digits(4), txn_id=digits(6))
+        txn_type, category = "expense", "Transfer"
+
+    elif template_id == "M5_meezan_received":
+        a = random_amount(1000, 300000)
+        date, time = dt_mon24(d)
+        if random.random() < 0.25:
+            v.update(party=business_name(), _party_label="MERCHANT")
+        else:
+            v.update(party=person_name(), _party_label="PERSON")
+        v.update(amount=amt_pkr(a), account="ACxxx" + digits(4),
+                 own_account="xxx" + digits(4), txn_id=digits(6))
+        txn_type, category = "income", "Income"
+
+    elif template_id == "T1_telenor_bundle":
+        a = random.choice([100.0, 150.0, 250.0, 300.0, 500.0, 800.0, 1000.0, 1500.0, 2000.0])
+        date, time = dt_dash(d)
+        v.update(amount=amt_rs2(a), merchant=random.choice(NETWORKS),
+                 account="03" + digits(2) + "xxxxxxx", fee="Rs 0.00", txn_id=digits(12))
+        txn_type, category = "expense", "Bills and Utilities"
+
     else:
         raise ValueError(template_id)
 
@@ -257,8 +355,8 @@ def fill(template_id, user_full):
         "amount": a,
         "date": d.strftime("%Y-%m-%d"),
         "time": d.strftime("%H:%M:%S"),
-        "counterparty": v.get("person") or v.get("merchant"),
-        "channel": v["channel"],
+        "counterparty": v.get("person") or v.get("merchant") or v.get("party"),
+        "channel": v.get("channel"),
     }
     return v, txn_type, category, truth
 
@@ -277,20 +375,49 @@ def render(pattern, values):
         value = str(values[field])
         start = len(text)
         text += value
-        if field in LABELS:
-            entities.append([start, len(text), LABELS[field]])
+        label = LABELS.get(field) or (values.get("_party_label") if field == "party" else None)
+        if label:
+            entities.append([start, len(text), label])
     return text, entities
 
 
-def generate(n, seed):
+# ---- v2 "format mixing": only formats already seen in real batches 1-2 ----
+MIX_DATE_FMTS = ["%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"]
+MIX_TIME_FMTS = ["%I:%M %p", "%H:%M:%S", "%H:%M"]
+MIX_AMOUNT_FNS = [amt_pkr, amt_rsdot, amt_rs2, amt_rs1]
+MIX_TID_LABELS = ["TID:", "TID: ", "Txn ID: ", "Trx ID: "]
+
+def augment(pattern, values, truth):
+    d = datetime.strptime(f"{truth['date']} {truth['time'] or '00:00:00'}", "%Y-%m-%d %H:%M:%S")
+    if random.random() < 0.35:
+        values["date"] = d.strftime(random.choice(MIX_DATE_FMTS))
+    if truth["time"] and random.random() < 0.30:
+        values["time"] = d.strftime(random.choice(MIX_TIME_FMTS))
+    if random.random() < 0.35:
+        values["amount"] = random.choice(MIX_AMOUNT_FNS)(truth["amount"])
+    if random.random() < 0.30:
+        pattern = re.sub(r"(TID: ?|Txn ID: |Trx ID: )(?=\{txn_id\})",
+                         lambda m: random.choice(MIX_TID_LABELS), pattern)
+    return pattern
+
+
+def generate(n, seed, version="v1"):
     random.seed(seed)
-    weights = [t["weight"] for t in TEMPLATES]
+    templates = TEMPLATES_V1 if version == "v1" else TEMPLATES_V2
+    weights = [t["weight"] for t in templates]
     samples = []
     for i in range(n):
-        t = random.choices(TEMPLATES, weights=weights)[0]
+        t = random.choices(templates, weights=weights)[0]
         user_full = person_name().upper()
         values, txn_type, category, truth = fill(t["id"], user_full)
-        text, entities = render(t["pattern"], values)
+        if "{time}" not in t["pattern"]:
+            truth["time"] = None
+        pattern = t["pattern"]
+        if version == "v2":
+            pattern = augment(pattern, values, truth)
+        text, entities = render(pattern, values)
+        if version == "v2" and random.random() < 0.05:   # some SMS arrive in ALL CAPS
+            text = text.upper()
 
         # Safety check: every label must point at exactly the inserted value.
         for s, e, label in entities:
@@ -312,13 +439,15 @@ def generate(n, seed):
 
 def main():
     parser = argparse.ArgumentParser(description="Generate labeled synthetic SMS data.")
-    parser.add_argument("--n", type=int, default=3000, help="number of samples")
+    parser.add_argument("--version", choices=["v1", "v2"], default="v2")
+    parser.add_argument("--n", type=int, default=None, help="number of samples (default: v1=3000, v2=4000)")
     parser.add_argument("--seed", type=int, default=42, help="random seed (same seed = same dataset)")
     args = parser.parse_args()
 
-    samples = generate(args.n, args.seed)
+    n = args.n or (3000 if args.version == "v1" else 4000)
+    samples = generate(n, args.seed, args.version)
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    out = OUT_DIR / "sms_synthetic.jsonl"
+    out = OUT_DIR / f"sms_synthetic_{args.version}.jsonl"
     with open(out, "w", encoding="utf-8") as f:
         for s in samples:
             f.write(json.dumps(s, ensure_ascii=False) + "\n")
