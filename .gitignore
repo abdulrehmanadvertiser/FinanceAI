@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Environment / secrets
+.env
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# ML artifacts (large files)
+ml/models/*
+!ml/models/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
