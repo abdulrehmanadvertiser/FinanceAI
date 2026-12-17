@@ -85,3 +85,30 @@ def test_manual_update_filter_delete(client):
     assert [t["id"] for t in found] == [tid]
     assert client.delete(f"/api/transactions/{tid}").status_code == 204
     assert client.get(f"/api/transactions/{tid}").status_code == 404
+
+
+def test_reports(client):
+    # isolated month (Jan 2026) so earlier tests do not affect the numbers
+    def add(amount, direction, day, category):
+        r = client.post("/api/transactions", json={"amount": amount, "direction": direction,
+                                                   "txn_date": day, "category": category})
+        assert r.status_code == 201
+    add(1000, "debit", "2026-01-05", "Food")
+    add(500, "debit", "2026-01-06", "Food")
+    add(2000, "debit", "2026-01-12", "Transportation")
+    add(50000, "credit", "2026-01-01", "Income")
+    add(3000, "debit", "2026-01-15", "Self Transfer")      # must NOT count as expense
+
+    s = client.get("/api/reports/summary", params={"start": "2026-01-01", "end": "2026-01-31"}).json()
+    assert s["expense"] == 3500 and s["income"] == 50000 and s["net"] == 46500
+    assert s["self_transfers"] == 3000
+    assert s["by_category"][0] == {"category": "Transportation", "amount": 2000, "count": 1, "share": 0.5714}
+
+    ts = client.get("/api/reports/timeseries", params={"start": "2026-01-01", "end": "2026-01-31",
+                                                       "granularity": "week"}).json()
+    assert [w["period"] for w in ts] == ["2025-12-29", "2026-01-05", "2026-01-12"]
+    assert ts[1]["expense"] == 1500
+
+    o = client.get("/api/reports/overview", params={"ref_date": "2026-01-20"}).json()
+    assert o["this_month"]["expense"] == 3500 and o["last_month"]["expense"] == 0
+    assert o["expense_change"] is None          # no data last month -> no % change

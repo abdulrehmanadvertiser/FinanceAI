@@ -14,7 +14,7 @@ from sqlalchemy import text
 
 from .config import CATEGORIES, CORS_ORIGINS, DATABASE_URL
 from .database import engine, init_db
-from .routes import me, messages, transactions
+from .routes import me, messages, reports, transactions
 
 
 @asynccontextmanager
@@ -43,6 +43,7 @@ app.add_middleware(
 app.include_router(me.router)
 app.include_router(messages.router)
 app.include_router(transactions.router)
+app.include_router(reports.router)
 
 
 @app.get("/")
