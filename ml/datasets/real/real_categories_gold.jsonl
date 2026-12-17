@@ -1,0 +1,50 @@
+{"batch": "batch1", "line": 1, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 2, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 3, "owner": "AHMED RAZA", "text_category": "Income", "final_category": "Self Transfer"}
+{"batch": "batch1", "line": 4, "owner": "AHMED RAZA", "text_category": "Income", "final_category": "Self Transfer"}
+{"batch": "batch1", "line": 5, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 6, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 7, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 8, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 9, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 10, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Self Transfer"}
+{"batch": "batch1", "line": 11, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 12, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 13, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 14, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch1", "line": 15, "owner": "AHMED RAZA", "text_category": "Self Transfer", "final_category": "Self Transfer"}
+{"batch": "batch1", "line": 16, "owner": "AHMED RAZA", "text_category": "Self Transfer", "final_category": "Self Transfer"}
+{"batch": "batch1", "line": 17, "owner": "AHMED RAZA", "text_category": "Food", "final_category": "Food"}
+{"batch": "batch1", "line": 18, "owner": "AHMED RAZA", "text_category": "Food", "final_category": "Food"}
+{"batch": "batch1", "line": 19, "owner": "AHMED RAZA", "text_category": "Self Transfer", "final_category": "Self Transfer"}
+{"batch": "batch1", "line": 20, "owner": "AHMED RAZA", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 1, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 2, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 3, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 4, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 5, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 6, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 7, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 8, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 9, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 10, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 11, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 12, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Self Transfer"}
+{"batch": "batch2", "line": 13, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Self Transfer"}
+{"batch": "batch2", "line": 14, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Self Transfer"}
+{"batch": "batch2", "line": 15, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Self Transfer"}
+{"batch": "batch2", "line": 16, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 17, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 18, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 19, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Transfer"}
+{"batch": "batch2", "line": 20, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 21, "owner": "WAQAR QADIR", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch2", "line": 22, "owner": "WAQAR QADIR", "text_category": "Transfer", "final_category": "Self Transfer"}
+{"batch": "batch2", "line": 23, "owner": "WAQAR QADIR", "text_category": "Bills and Utilities", "final_category": "Bills and Utilities"}
+{"batch": "batch3", "line": 1, "owner": "BILAL AHMED", "text_category": "Income", "final_category": "Income"}
+{"batch": "batch3", "line": 2, "owner": "BILAL AHMED", "text_category": "Cash Withdrawal", "final_category": "Cash Withdrawal"}
+{"batch": "batch3", "line": 3, "owner": "BILAL AHMED", "text_category": "Cash Withdrawal", "final_category": "Cash Withdrawal"}
+{"batch": "batch3", "line": 4, "owner": "BILAL AHMED", "text_category": "Cash Withdrawal", "final_category": "Cash Withdrawal"}
+{"batch": "batch3", "line": 5, "owner": "BILAL AHMED", "text_category": "Transportation", "final_category": "Transportation"}
+{"batch": "batch3", "line": 6, "owner": "BILAL AHMED", "text_category": "Cash Withdrawal", "final_category": "Cash Withdrawal"}
+{"batch": "batch3", "line": 7, "owner": "BILAL AHMED", "text_category": "Cash Withdrawal", "final_category": "Cash Withdrawal"}
