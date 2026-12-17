@@ -1,0 +1,7 @@
+{"line": 1, "amount": 1000.0, "date": "2026-11-22", "time": "00:31", "txn_id": "61284037295", "channel": "RAAST", "direction": "credit", "balance": null}
+{"line": 2, "amount": 5000.0, "date": "2026-11-21", "time": "15:56", "txn_id": "61209384716", "channel": null, "direction": "debit", "balance": null}
+{"line": 3, "amount": 20000.0, "date": "2026-11-21", "time": "14:50", "txn_id": "61207159382", "channel": null, "direction": "debit", "balance": null}
+{"line": 4, "amount": 500.0, "date": "2026-11-14", "time": "13:58", "txn_id": "60873926105", "channel": null, "direction": "debit", "balance": null}
+{"line": 5, "amount": 350.0, "date": "2026-10-24", "time": null, "txn_id": "59928364017", "channel": null, "direction": "debit", "balance": null}
+{"line": 6, "amount": 13000.0, "date": "2026-09-28", "time": "08:26", "txn_id": "58730416928", "channel": null, "direction": "debit", "balance": null}
+{"line": 7, "amount": 20000.0, "date": "2026-09-27", "time": "09:57", "txn_id": "58694127350", "channel": null, "direction": "debit", "balance": null}

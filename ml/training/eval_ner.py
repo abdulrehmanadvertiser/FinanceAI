@@ -5,6 +5,7 @@ Reports precision / recall / F1 for every entity label on:
   test       - 304 held-out synthetic messages (same formats as training)
   real       - 20 REAL anonymized JazzCash/bank messages (formats used in templates)
   real2      - 23 REAL Meezan Bank + Telenor messages (formats NEVER seen)
+  real3      - 7 REAL Easypaisa messages (held out for the next model version)
   challenge  - 3 messages in formats the model has NEVER seen
 
   precision = of the entities the model found, how many were correct
@@ -60,5 +61,6 @@ if __name__ == "__main__":
     evaluate(nlp, "test")
     evaluate(nlp, "real")
     evaluate(nlp, "real2")
+    evaluate(nlp, "real3")
     print("\nPer-entity view of the unseen formats (OK / MISS = not found / WRONG = wrong span or label):")
     show(evaluate(nlp, "challenge"))
