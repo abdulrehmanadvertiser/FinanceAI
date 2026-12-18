@@ -39,7 +39,7 @@ function when(ts) {
     : d.toLocaleDateString([], { day: 'numeric', month: 'short' })
 }
 
-export default function Assistant() {
+export default function Assistant({ onClose }) {
   const [chats, setChats] = useState([])
   const [activeId, setActiveId] = useState(null)      // null = a new, empty chat (saved on first question)
   const [messages, setMessages] = useState([])
@@ -91,15 +91,21 @@ export default function Assistant() {
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-semibold">Assistant</h1>
-        <p className="text-sm text-slate-500">
-          Ask about your transactions in English or Roman Urdu. Every number is calculated from your saved records. Chats are saved automatically.
-        </p>
+    <div className="flex h-full flex-col gap-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Assistant</h1>
+          <p className="text-sm text-slate-500">
+            Ask about your transactions in English or Roman Urdu. Every number is calculated from your saved records. Chats are saved automatically.
+          </p>
+        </div>
+        {onClose && (
+          <button onClick={onClose} title="Close (Esc)" aria-label="Close assistant"
+            className="rounded-lg p-2 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+        )}
       </div>
 
-      <div className="flex h-[36rem] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:flex-row">
         {/* ---- sidebar: saved chats ---- */}
         <aside className="flex max-h-40 flex-col border-b border-slate-200 bg-slate-50 md:max-h-none md:w-64 md:border-b-0 md:border-r">
           <div className="p-3">
