@@ -38,7 +38,15 @@ raw result tables in [`results/`](results/).
 
 Regenerate: `pip install matplotlib` then `python ml\training\make_figures.py`.
 
-## Screenshots (to add)
+## Screenshots
 
-Save in `docs/screenshots/` with these names: `dashboard.png`, `add_sms_preview.png`, `transactions.png`,
-`assistant_chat.png`, `settings.png`, `api_docs.png`.
+In `docs/screenshots/` (names of private people are blurred):
+
+| File | Shows |
+|---|---|
+| dashboard.jpg | Monthly totals, month-on-month change |
+| dashboard_charts.jpg | Spending by category |
+| add_sms_preview.jpg | What the NLP pipeline extracted, and which method found each field |
+| transactions.jpg | Transaction list with editable categories |
+| assistant_chat.jpg | Assistant answering English and Roman Urdu questions |
+| api_docs.jpg | FastAPI interactive docs |

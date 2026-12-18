@@ -35,6 +35,16 @@ with **Machine Learning**, and lets you ask questions about your money in **Engl
 | **Chat history** | ChatGPT-style saved conversations: new chat by default, previous chats in a sidebar. |
 | **Safe storage** | SQLite with WAL + full sync, foreign keys, all-or-nothing saves, integrity check and automatic rotating backups. |
 
+## Screenshots
+
+| Dashboard | Assistant (English + Roman Urdu) |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.jpg) | ![Assistant](docs/screenshots/assistant_chat.jpg) |
+| **SMS preview: how each field was found** | **Transactions** |
+| ![Add SMS](docs/screenshots/add_sms_preview.jpg) | ![Transactions](docs/screenshots/transactions.jpg) |
+
+Names of private people are blurred.
+
 ## How it works
 
 ```mermaid
