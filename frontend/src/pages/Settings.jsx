@@ -61,7 +61,7 @@ export default function Settings() {
           {oneWord.length > 0 && (
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
               “{oneWord.join('”, “')}” is only one word and will be ignored – it would also match other people
-              (e.g. “ABDUL” is in “ABDUL AZIZ”). Write the full name as it appears in your SMS.
+              (e.g. “ABDUL” is in “ABDUL HAMEED”). Write the full name as it appears in your SMS.
             </p>
           )}
           <div className="flex items-center gap-3"><Button type="submit">Save</Button>{msg && <span className="text-sm">{msg}</span>}</div>

@@ -77,7 +77,7 @@ def extract(text: str) -> Extraction:
     if (m := RE_TXN_ID.search(text)):
         out.txn_id = m.group(1)
 
-    # The channel is the LAST "via X" (e.g. "...via Raast from **2130" has one,
+    # The channel is the LAST "via X" (e.g. "...via Raast from **7788" has one,
     # "...paid via JazzCash, A/C" has one; we take the last to be safe).
     channels = RE_CHANNEL.findall(text) or RE_CHANNEL_AS.findall(text)
     if channels:

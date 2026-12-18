@@ -33,7 +33,7 @@ def is_self_transfer(text: str, owner_name: Optional[str]) -> bool:
     body = GREETING.sub("", text).upper()
     for name in owner_name.split(","):
         name = " ".join(name.split()).upper()
-        if len(name.split()) < 2:      # one word like "ABDUL" would also match "ABDUL AZIZ"
+        if len(name.split()) < 2:      # one word like "ABDUL" would also match "ABDUL HAMEED"
             continue
         if re.search(r"(?<![A-Z])" + re.escape(name) + r"(?![A-Z])", body):
             return True

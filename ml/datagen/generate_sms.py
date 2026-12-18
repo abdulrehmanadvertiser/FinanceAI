@@ -101,7 +101,7 @@ def person_name():
         parts = [random.choice(MALE_FIRST), random.choice(MALE_LAST)]
         if random.random() < 0.25:
             parts.insert(1, random.choice(MALE_FIRST))
-    # Real data had one name in mixed case ("MUHAMMAD Mansha").
+    # Real data had one name in mixed case ("MUHAMMAD Akram").
     if random.random() < 0.08:
         parts[-1] = parts[-1].title()
     return " ".join(parts)
