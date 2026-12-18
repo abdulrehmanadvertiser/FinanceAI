@@ -97,7 +97,7 @@ correctly. A 102-question "rough" stress test is reported honestly in
 **Requirements:** Python **3.12**, Node.js **22** (20.19+ also works), Git.
 
 ```powershell
-git clone <repository-url> FinanceAI
+git clone https://github.com/abdulrehmanadvertiser/FinanceAI.git
 cd FinanceAI
 
 # 1. Python environment
