@@ -22,6 +22,8 @@ def _save_sms(text: str, db: Session) -> SaveResult:
     parsed = parse_message(text, db.get(User, USER_ID).name)
     if parsed["amount"] is None:
         return SaveResult(duplicate=False, error="No amount found in this message", text=text)
+    for field, size in (("counterparty", 200), ("txn_ref", 40)):      # PostgreSQL enforces column sizes
+        parsed[field] = parsed[field] and parsed[field][:size]
     key = dedupe_key(parsed)
     existing = db.scalar(select(Transaction).where(Transaction.user_id == USER_ID,
                                                    Transaction.dedupe_key == key))
@@ -106,7 +108,7 @@ def list_transactions(
         like = f"%{q}%"
         stmt = stmt.where(or_(Transaction.counterparty.ilike(like), Transaction.note.ilike(like),
                               Transaction.raw_text.ilike(like)))
-    stmt = stmt.order_by(Transaction.txn_date.desc(), Transaction.txn_time.desc(), Transaction.id.desc())
+    stmt = stmt.order_by(Transaction.txn_date.desc().nulls_last(), Transaction.txn_time.desc().nulls_last(), Transaction.id.desc())
     return db.scalars(stmt.offset(offset).limit(limit)).all()
 
 

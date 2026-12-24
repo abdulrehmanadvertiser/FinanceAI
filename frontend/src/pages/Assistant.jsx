@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api'
-import { Button, inputClass } from '../components/ui'
+import { Button, inputClass, PageTitle } from '../components/ui'
 
 const EXAMPLES = [
   'Is mahine kitna kharch hua?',
@@ -28,7 +28,7 @@ function Meta({ r }) {
   if (r.category) parts.push(r.category)
   if (r.counterparty) parts.push(r.counterparty)
   if (r.data?.count !== undefined) parts.push(`calculated from ${r.data.count} saved transaction${r.data.count === 1 ? '' : 's'}`)
-  return <div className="mt-2 text-[11px] text-slate-400">{parts.join(' · ')}</div>
+  return <div className="mt-2 text-[11px] text-muted">{parts.join(' · ')}</div>
 }
 
 function when(ts) {
@@ -93,39 +93,36 @@ export default function Assistant({ onClose }) {
   return (
     <div className="flex h-full flex-col gap-4">
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Assistant</h1>
-          <p className="text-sm text-slate-500">
-            Ask about your transactions in English or Roman Urdu. Every number is calculated from your saved records. Chats are saved automatically.
-          </p>
-        </div>
+        <PageTitle title="Assistant">
+          Ask about your transactions in English or Roman Urdu. Every number is calculated from your saved records. Chats are saved automatically.
+        </PageTitle>
         {onClose && (
           <button onClick={onClose} title="Close (Esc)" aria-label="Close assistant"
-            className="rounded-lg p-2 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700">✕</button>
+            className="rounded-lg p-2 text-xl leading-none text-muted hover:bg-panel hover:text-ink">✕</button>
         )}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-white md:flex-row">
         {/* ---- sidebar: saved chats ---- */}
-        <aside className="flex max-h-40 flex-col border-b border-slate-200 bg-slate-50 md:max-h-none md:w-64 md:border-b-0 md:border-r">
+        <aside className="flex max-h-40 flex-col border-b border-line bg-panel md:max-h-none md:w-64 md:border-b-0 md:border-r">
           <div className="p-3">
             <Button className="w-full" onClick={newChat}>+ New chat</Button>
           </div>
           <div className="flex-1 overflow-y-auto px-2 pb-3">
-            {chats.length === 0 && <p className="px-2 text-xs text-slate-400">No saved chats yet.</p>}
+            {chats.length === 0 && <p className="px-2 text-xs text-muted">No saved chats yet.</p>}
             {chats.map((c) => (
               <div key={c.id}
                 className={`group mb-1 flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm ${c.id === activeId
-                  ? 'bg-indigo-100 text-indigo-800' : 'text-slate-700 hover:bg-slate-200/60'}`}
+                  ? 'bg-white font-medium text-ink' : 'text-ink hover:bg-line'}`}
                 onClick={() => openChat(c.id)}>
                 <div className="min-w-0 flex-1">
                   <div className="truncate">{c.title}</div>
-                  <div className="text-[11px] text-slate-400">{when(c.updated_at)} · {c.message_count / 2} question{c.message_count === 2 ? '' : 's'}</div>
+                  <div className="text-[11px] text-muted">{when(c.updated_at)} · {c.message_count / 2} question{c.message_count === 2 ? '' : 's'}</div>
                 </div>
                 <button title="Rename" onClick={(e) => { e.stopPropagation(); rename(c) }}
-                  className="hidden text-xs text-slate-400 hover:text-slate-700 group-hover:block">✎</button>
+                  className="hidden text-xs text-muted hover:text-ink group-hover:block">✎</button>
                 <button title="Delete" onClick={(e) => { e.stopPropagation(); remove(c) }}
-                  className="hidden text-xs text-slate-400 hover:text-red-600 group-hover:block">✕</button>
+                  className="hidden text-xs text-muted hover:text-danger group-hover:block">✕</button>
               </div>
             ))}
           </div>
@@ -135,12 +132,12 @@ export default function Assistant({ onClose }) {
         <section className="flex min-h-0 flex-1 flex-col">
           <div className="flex-1 space-y-3 overflow-y-auto p-5">
             {messages.length === 0 && (
-              <div className="pt-6 text-center text-sm text-slate-500">
+              <div className="pt-6 text-center text-sm text-muted">
                 <p className="mb-3">New chat – try one of these:</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   {EXAMPLES.map((e) => (
                     <button key={e} onClick={() => ask(e)}
-                      className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:border-indigo-300 hover:bg-indigo-50">
+                      className="rounded-full border border-line bg-panel px-3 py-1.5 text-xs text-ink hover:border-peach hover:bg-white">
                       {e}
                     </button>
                   ))}
@@ -150,17 +147,17 @@ export default function Assistant({ onClose }) {
             {messages.map((m) => (
               <div key={m.id} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${m.role === 'user'
-                  ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-slate-50 text-slate-800'}`}>
+                  ? 'bg-ink text-white' : 'border border-line bg-panel text-ink'}`}>
                   <div className="whitespace-pre-line">{m.text.replaceAll('; ', '\n')}</div>
                   {m.role === 'assistant' && <Meta r={m.meta} />}
                 </div>
               </div>
             ))}
-            {busy && <div className="text-sm text-slate-400">Thinking…</div>}
-            {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{String(error.message || error)}</div>}
+            {busy && <div className="text-sm text-muted">Thinking…</div>}
+            {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger">{String(error.message || error)}</div>}
             <div ref={end} />
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); ask(q) }} className="flex gap-2 border-t border-slate-200 p-3">
+          <form onSubmit={(e) => { e.preventDefault(); ask(q) }} className="flex gap-2 border-t border-line p-3">
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. khane par is mahine kitna kharch hua?"
               className={`${inputClass} flex-1`} />
             <Button type="submit" disabled={busy || !q.trim()}>Ask</Button>

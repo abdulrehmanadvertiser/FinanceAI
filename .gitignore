@@ -13,6 +13,12 @@ frontend/dist/
 # ML artifacts (large files)
 ml/models/*
 !ml/models/.gitkeep
+# ... except the three models the online server uses (about 7 MB)
+!ml/models/category_clf.joblib
+!ml/models/intent_clf.joblib
+!ml/models/ner_v2_seed1/
+ml/models/ner_v2_seed1/*
+!ml/models/ner_v2_seed1/model-best/
 
 # OS / editor
 .DS_Store

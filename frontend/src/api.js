@@ -1,11 +1,14 @@
 // All calls to the FastAPI backend live here, so pages never build URLs by hand.
 
+export const LOGGED_OUT = 'financeai:logged-out'      // event: the server wants a login
+
 async function request(path, { method = 'GET', body } = {}) {
   const res = await fetch(path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   })
+  if (res.status === 401) window.dispatchEvent(new Event(LOGGED_OUT))
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`
     try {
@@ -21,6 +24,9 @@ const qs = (params = {}) =>
   '?' + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ''))
 
 export const api = {
+  session: () => request('/api/session'),
+  login: (password) => request('/api/login', { method: 'POST', body: { password } }),
+  logout: () => request('/api/logout', { method: 'POST' }),
   health: () => request('/health'),
   me: () => request('/api/me'),
   setMe: (name) => request('/api/me', { method: 'PUT', body: { name } }),
@@ -58,12 +64,23 @@ export function monthRange(month) {                                           //
   return { start: `${month}-01`, end: `${month}-${String(last).padStart(2, '0')}` }
 }
 
+export function shiftMonth(month, by) {                                       // "2026-12", -1 -> "2026-11"
+  const [y, m] = month.split('-').map(Number)
+  const d = new Date(y, m - 1 + by, 1)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+export function monthName(month, style = 'long') {                            // "2026-12" -> "December 2026"
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: style, year: 'numeric' })
+}
+
 // One colour per category, used by every chart and badge.
 export const CATEGORY_COLORS = {
-  Food: '#f97316', Transportation: '#0ea5e9', Shopping: '#a855f7', Healthcare: '#ef4444',
-  Education: '#14b8a6', 'Bills and Utilities': '#eab308', Entertainment: '#ec4899',
-  'Cash Withdrawal': '#64748b', Transfer: '#6366f1', 'Self Transfer': '#94a3b8',
-  Income: '#22c55e', Other: '#78716c',
+  Food: '#f0562d', Transportation: '#8b8983', Shopping: '#f7a98f', Healthcare: '#a93716',
+  Education: '#c98a1b', 'Bills and Utilities': '#1c1b17', Entertainment: '#e8bf6a',
+  'Cash Withdrawal': '#5f6f64', Transfer: '#cfccc5', 'Self Transfer': '#b9c2b6',
+  Income: '#1f6f43', Other: '#7a5c4d',
 }
 
 // Paste from WhatsApp adds "[17/12, 11:05 am] Name: " before each message - remove it.

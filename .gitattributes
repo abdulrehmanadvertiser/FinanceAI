@@ -13,3 +13,6 @@
 *.db   binary
 *.joblib binary
 *.spacy binary
+
+# Trained models: never touch
+ml/models/** -text

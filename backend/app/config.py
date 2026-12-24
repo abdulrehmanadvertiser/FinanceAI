@@ -25,6 +25,25 @@ DATABASE_URL = os.getenv(
     "FINANCEAI_DATABASE_URL",
     f"sqlite:///{(DATA_DIR / 'financeai.db').as_posix()}",
 )
+
+
+def postgres_url(url: str) -> str:
+    """Hosting companies give "postgresql://..." - SQLAlchemy also needs the driver name (psycopg)."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+DATABASE_URL = postgres_url(DATABASE_URL.strip())
+
+# Login (see auth.py). RENDER is set by the hosting company: online, a password is always required.
+PASSWORD = os.getenv("FINANCEAI_PASSWORD", "")
+SECRET = os.getenv("FINANCEAI_SECRET", "")
+LOGIN_REQUIRED = bool(PASSWORD) or "RENDER" in os.environ
+
+# The built React app. If this folder exists, FastAPI serves it too (one address for everything).
+FRONTEND_DIST = Path(os.getenv("FINANCEAI_FRONTEND_DIST", ROOT / "frontend/dist"))
 # True when a test or the user chose another database: then nothing is ever copied into it.
 DATABASE_LOCATION_OVERRIDDEN = any(k in os.environ for k in ("FINANCEAI_DATABASE_URL", "FINANCEAI_DATA_DIR"))
 # Old location (before the move out of OneDrive). Copied once to DATA_DIR if needed.

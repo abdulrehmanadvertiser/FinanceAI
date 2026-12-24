@@ -1,0 +1,17 @@
+# Render reads this file and sets up the online server.
+# The two "sync: false" values are typed into Render's website, never into this file.
+services:
+  - type: web
+    name: financeai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/session
+    autoDeployTrigger: commit
+    envVars:
+      - key: FINANCEAI_DATABASE_URL      # the address from Neon
+        sync: false
+      - key: FINANCEAI_PASSWORD          # your own login password, at least 10 characters
+        sync: false
+      - key: FINANCEAI_SECRET
+        generateValue: true

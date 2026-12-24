@@ -8,7 +8,9 @@ _is_sqlite = DATABASE_URL.startswith("sqlite")
 engine = create_engine(
     DATABASE_URL,
     # SQLite allows one thread per connection by default; FastAPI uses several.
-    connect_args={"check_same_thread": False} if _is_sqlite else {},
+    # PostgreSQL: online databases sleep when idle and may sit behind a connection pooler.
+    connect_args={"check_same_thread": False} if _is_sqlite else {"prepare_threshold": None},
+    pool_pre_ping=not _is_sqlite,        # replace a connection that was closed while the database slept
 )
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 

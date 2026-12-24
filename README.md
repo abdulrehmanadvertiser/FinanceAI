@@ -133,6 +133,21 @@ Backups: `data\backups\` in the project (last 14 are kept). Both are excluded fr
 
 On Linux/macOS use `python3 -m venv .venv`, `source .venv/bin/activate` and forward slashes; the database is then kept in `data/`.
 
+## Put it online (use it on your phone)
+
+The app installs on a phone from the browser (PWA). `render.yaml` and `Dockerfile` run everything as one free
+[Render](https://render.com) service, with the data in a free [Neon](https://neon.com) PostgreSQL database.
+
+1. **Neon:** create a project (region: Singapore) and copy its connection string (`postgresql://...`).
+2. **Copy your data** (once, on the laptop): `pip install -r backend\requirements.txt`, then `python backend\copy_to_online.py`.
+   The laptop database is only read. From then on use the online app on the laptop too: the two databases are not synced.
+3. **Render:** New → Blueprint → this repository. Enter `FINANCEAI_DATABASE_URL` (from Neon) and
+   `FINANCEAI_PASSWORD` (your own, at least 10 characters).
+4. **Phone:** open the address, log in, then Chrome menu → *Add to Home screen* (iPhone: Safari → Share → *Add to Home Screen*).
+
+Online, every API address needs the login. On the laptop, where `FINANCEAI_PASSWORD` is not set, there is no login.
+The free server sleeps after 15 minutes without use; the next opening takes about a minute.
+
 ## Project structure
 
 ```
@@ -168,8 +183,9 @@ python ml\training\eval_assistant_rough.py       # 102-question stress test
 
 * Real messages in `ml/datasets/real/` are **anonymised**: names, phone numbers, account numbers, IBANs and transaction IDs
   were replaced with invented values; amounts, dates and message structure are unchanged.
-* The app runs **only on your computer**. No bank login, no password, no data leaves the machine.
-* Your database, backups and trained models are excluded from Git (`.gitignore`).
+* By default the app runs **only on your computer**. If you put it online, your transactions are stored in **your own**
+  Neon database behind your password. The app never asks for a bank login.
+* Your database and backups are excluded from Git (`.gitignore`). Only the three trained models the online server needs are included.
 
 ## Limitations
 

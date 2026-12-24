@@ -184,7 +184,7 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
             stmt = stmt.where(Transaction.category == category)
         if counterparty:
             stmt = stmt.where(Transaction.counterparty == counterparty)
-        rows = db.scalars(stmt.order_by(Transaction.txn_date.desc(), Transaction.txn_time.desc(),
+        rows = db.scalars(stmt.order_by(Transaction.txn_date.desc().nulls_last(), Transaction.txn_time.desc().nulls_last(),
                                         Transaction.id.desc()).limit(extract_limit(question))).all()
         if not rows:
             return reply("Koi transaction nahi mili." if ur else "No matching transactions found.")
@@ -223,7 +223,7 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
         if category:
             stmt = stmt.where(Transaction.category == category)
         order = Transaction.amount.asc() if smallest else Transaction.amount.desc()
-        t = db.scalars(stmt.order_by(order, Transaction.txn_date.desc()).limit(1)).first()
+        t = db.scalars(stmt.order_by(order, Transaction.txn_date.desc().nulls_last()).limit(1)).first()
         if t is None:
             return reply("Koi payment nahi mili." if ur else "No payments found.")
         who = t.counterparty or t.note or t.category
@@ -240,7 +240,7 @@ def answer(question: str, db: Session, user_id: int = 1, today: date | None = No
 
     if intent == "last_balance":
         t = db.scalars(select(Transaction).where(Transaction.user_id == user_id, Transaction.balance.is_not(None))
-                       .order_by(Transaction.txn_date.desc(), Transaction.txn_time.desc(), Transaction.id.desc())
+                       .order_by(Transaction.txn_date.desc().nulls_last(), Transaction.txn_time.desc().nulls_last(), Transaction.id.desc())
                        .limit(1)).first()
         if t is None:
             return reply("Aap ke kisi SMS mein balance nahi likha tha." if ur else

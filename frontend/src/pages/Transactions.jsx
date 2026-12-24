@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, CATEGORY_COLORS, money, monthRange, thisMonth } from '../api'
-import { Button, Card, ErrorBox, inputClass, SourceChip } from '../components/ui'
+import { Button, Card, ErrorBox, inputClass, PageTitle, SourceChip } from '../components/ui'
 
 export default function Transactions() {
   const [month, setMonth] = useState(thisMonth())
@@ -35,48 +35,45 @@ export default function Transactions() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Transactions</h1>
-          <p className="text-sm text-slate-500">Wrong category? Change it in the list – the correction is remembered as yours.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+        <PageTitle title="Transactions">Wrong category? Change it in the list. The correction is remembered as yours.</PageTitle>
+        <div className="flex min-w-0 flex-wrap gap-2">
           <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className={inputClass} />
           <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
             <option value="">All categories</option>
             {cats.map((c) => <option key={c}>{c}</option>)}
           </select>
-          <form onSubmit={(e) => { e.preventDefault(); load() }} className="flex gap-2">
-            <input placeholder="Search name or text" value={q} onChange={(e) => setQ(e.target.value)} className={inputClass} />
-            <Button variant="secondary" type="submit">Search</Button>
+          <form onSubmit={(e) => { e.preventDefault(); load() }} className="flex min-w-0 gap-2">
+            <input placeholder="Search name or text" value={q} onChange={(e) => setQ(e.target.value)} className={`${inputClass} min-w-0 flex-1`} />
+            <Button type="submit">Search</Button>
           </form>
         </div>
       </div>
       <ErrorBox error={error} />
 
-      <Card className="overflow-x-auto p-0">
+      <Card className="overflow-x-auto p-0!">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <thead className="border-b border-line bg-panel text-[13px] text-muted">
             <tr><th className="px-4 py-3">Date</th><th className="px-4">Counterparty</th><th className="px-4 text-right">Amount</th>
               <th className="px-4">Category</th><th className="px-4">Channel</th><th className="px-4"></th></tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
-            {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-slate-500">No transactions found.</td></tr>}
+          <tbody className="divide-y divide-line">
+            {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted">No transactions found.</td></tr>}
             {rows.map((t) => (
-              <tr key={t.id} className="hover:bg-slate-50" title={t.raw_text || t.note || ''}>
-                <td className="whitespace-nowrap px-4 py-2.5">{t.txn_date || '–'} <span className="text-xs text-slate-400">{t.txn_time?.slice(0, 5)}</span></td>
+              <tr key={t.id} className="hover:bg-panel" title={t.raw_text || t.note || ''}>
+                <td className="whitespace-nowrap px-4 py-2.5">{t.txn_date || '–'} <span className="text-xs text-muted">{t.txn_time?.slice(0, 5)}</span></td>
                 <td className="px-4">
-                  {t.counterparty || <span className="text-slate-400">{t.note || '–'}</span>}
-                  {t.source === 'manual' && <span className="ml-2 text-xs text-slate-400">manual</span>}
+                  {t.counterparty || <span className="text-muted">{t.note || '–'}</span>}
+                  {t.source === 'manual' && <span className="ml-2 text-xs text-muted">manual</span>}
                 </td>
-                <td className={`px-4 text-right font-medium tabular-nums ${t.category === 'Self Transfer' ? 'text-slate-400'
-                  : t.direction === 'credit' ? 'text-emerald-600' : 'text-red-600'}`}>
+                <td className={`whitespace-nowrap px-4 text-right font-medium tabular-nums ${t.category === 'Self Transfer' ? 'text-muted'
+                  : t.direction === 'credit' ? 'text-positive' : 'text-ink'}`}>
                   {t.direction === 'credit' ? '+' : '−'}{money(t.amount)}
                 </td>
                 <td className="px-4">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: CATEGORY_COLORS[t.category] }} />
                     <select value={t.category} onChange={(e) => changeCategory(t, e.target.value)}
-                      className="rounded border-0 bg-transparent py-1 text-sm hover:bg-slate-100">
+                      className="rounded border-0 bg-transparent py-1 text-sm hover:bg-panel">
                       {cats.map((c) => <option key={c}>{c}</option>)}
                     </select>
                     <SourceChip source={t.category_source} />
@@ -85,15 +82,15 @@ export default function Transactions() {
                             title={`Model was only ${(t.category_confidence * 100).toFixed(0)}% sure`}>check?</span>}
                   </div>
                 </td>
-                <td className="px-4 text-xs text-slate-500">{t.channel || ''}</td>
+                <td className="px-4 text-xs text-muted">{t.channel || ''}</td>
                 <td className="px-4 text-right"><Button variant="danger" className="px-2 py-1" onClick={() => remove(t)}>Delete</Button></td>
               </tr>
             ))}
           </tbody>
           {rows.length > 0 && (
-            <tfoot className="border-t border-slate-200 bg-slate-50 text-sm">
-              <tr><td className="px-4 py-3 text-slate-500" colSpan={2}>{rows.length} transactions (net, without self transfers)</td>
-                <td className={`px-4 text-right font-semibold tabular-nums ${total < 0 ? 'text-red-600' : 'text-emerald-600'}`}>{money(total)}</td>
+            <tfoot className="border-t border-line bg-panel text-sm">
+              <tr><td className="px-4 py-3 text-muted" colSpan={2}>{rows.length} transactions (net, without self transfers)</td>
+                <td className={`px-4 text-right font-semibold tabular-nums ${total < 0 ? 'text-danger' : 'text-positive'}`}>{money(total)}</td>
                 <td colSpan={3}></td></tr>
             </tfoot>
           )}

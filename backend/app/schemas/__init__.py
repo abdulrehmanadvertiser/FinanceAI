@@ -56,14 +56,14 @@ class ManualTransactionIn(BaseModel):
     txn_date: date
     txn_time: Optional[time] = None
     category: str
-    counterparty: Optional[str] = None
-    note: Optional[str] = None
+    counterparty: Optional[str] = Field(None, max_length=200)
+    note: Optional[str] = Field(None, max_length=300)
 
 
 class TransactionUpdate(BaseModel):
     category: Optional[str] = None
-    counterparty: Optional[str] = None
-    note: Optional[str] = None
+    counterparty: Optional[str] = Field(None, max_length=200)
+    note: Optional[str] = Field(None, max_length=300)
 
 
 class TransactionOut(BaseModel):

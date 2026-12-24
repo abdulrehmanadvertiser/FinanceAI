@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api } from '../api'
-import { Button, Card, inputClass } from '../components/ui'
+import { api, LOGGED_OUT } from '../api'
+import { Button, Card, ErrorBox, inputClass, PageTitle } from '../components/ui'
 
 function DatabaseCard() {
   const [info, setInfo] = useState(null)
@@ -14,22 +14,46 @@ function DatabaseCard() {
   }
 
   if (!info) return null
+  if (info.online) return <OnlineDataCard />
   return (
     <Card title="Your data">
       <dl className="space-y-2 text-sm">
-        <div><dt className="text-slate-500">Database file</dt><dd className="break-all font-mono text-xs">{info.database_file} ({info.size_kb} KB)</dd></div>
-        <div><dt className="text-slate-500">Health check</dt>
-          <dd className={info.integrity_ok ? 'text-emerald-600' : 'font-semibold text-red-600'}>
+        <div><dt className="text-muted">Database file</dt><dd className="break-all font-mono text-xs">{info.database_file} ({info.size_kb} KB)</dd></div>
+        <div><dt className="text-muted">Health check</dt>
+          <dd className={info.integrity_ok ? 'text-positive' : 'font-semibold text-danger'}>
             {info.integrity_ok ? '✓ Database is healthy' : '✗ Problem found – restore the newest backup'}</dd></div>
-        <div><dt className="text-slate-500">Backups ({info.backups.length}, newest first, kept: 14)</dt>
+        <div><dt className="text-muted">Backups ({info.backups.length}, newest first, kept: 14)</dt>
           <dd className="break-all font-mono text-xs">{info.backup_folder}</dd>
-          <dd className="mt-1 text-xs text-slate-500">{info.backups.slice(0, 3).map((b) => b.file).join(', ') || 'none yet'}</dd></div>
+          <dd className="mt-1 text-xs text-muted">{info.backups.slice(0, 3).map((b) => b.file).join(', ') || 'none yet'}</dd></div>
       </dl>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-muted">
         A backup is made automatically when the server starts (at most once an hour). The backup folder is inside
         your project, so OneDrive also keeps a cloud copy.
       </p>
       <div className="mt-3 flex items-center gap-3"><Button variant="secondary" onClick={backup}>Backup now</Button>{msg && <span className="text-sm">{msg}</span>}</div>
+    </Card>
+  )
+}
+
+function OnlineDataCard() {
+  const [error, setError] = useState(null)
+  async function logout() {
+    try { await api.logout(); window.dispatchEvent(new Event(LOGGED_OUT)) } catch (e) { setError(e) }
+  }
+  return (
+    <Card title="Your data">
+      <p className="text-sm text-muted">
+        Your data is stored in your online database, so your phone and laptop show the same transactions.
+        Download a copy now and then and keep it somewhere safe.
+      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <a href="/api/system/export" download
+          className="inline-flex min-h-11 items-center rounded-full bg-panel px-5 py-2 text-[15px] font-medium hover:bg-line">
+          Download my data
+        </a>
+        <Button variant="danger" onClick={logout}>Log out</Button>
+      </div>
+      <ErrorBox error={error} />
     </Card>
   )
 }
@@ -48,12 +72,12 @@ export default function Settings() {
 
   return (
     <div className="max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <PageTitle title="Settings" />
       <Card title="Your name as banks write it">
         <form onSubmit={save} className="space-y-3">
           <input value={name} onChange={(e) => setName(e.target.value)} className={`${inputClass} w-full`}
             placeholder="ABDUR REHMAN, ABDUL REHMAN" />
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted">
             Used to recognise money you move between <b>your own</b> accounts (Self Transfer), so it is not counted
             as spending. Banks spell names differently – write every spelling, separated by commas.
             Applies to SMS added from now on.
