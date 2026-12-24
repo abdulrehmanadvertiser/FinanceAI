@@ -37,10 +37,10 @@ def postgres_url(url: str) -> str:
 
 DATABASE_URL = postgres_url(DATABASE_URL.strip())
 
-# Login (see auth.py). RENDER is set by the hosting company: online, a password is always required.
+# Login (see auth.py). The Dockerfile sets FINANCEAI_ONLINE: online, a password is always required.
 PASSWORD = os.getenv("FINANCEAI_PASSWORD", "")
 SECRET = os.getenv("FINANCEAI_SECRET", "")
-LOGIN_REQUIRED = bool(PASSWORD) or "RENDER" in os.environ
+LOGIN_REQUIRED = bool(PASSWORD) or "FINANCEAI_ONLINE" in os.environ
 
 # The built React app. If this folder exists, FastAPI serves it too (one address for everything).
 FRONTEND_DIST = Path(os.getenv("FINANCEAI_FRONTEND_DIST", ROOT / "frontend/dist"))

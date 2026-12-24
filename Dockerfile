@@ -9,7 +9,7 @@ RUN npm run build
 
 FROM python:3.12-slim
 # "today" and "this month" must follow Pakistan time, not the server's clock
-ENV TZ=Asia/Karachi PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV TZ=Asia/Karachi FINANCEAI_ONLINE=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY backend/requirements.txt backend/
 RUN pip install --no-cache-dir -r backend/requirements.txt

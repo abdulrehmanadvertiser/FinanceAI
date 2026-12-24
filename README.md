@@ -143,6 +143,8 @@ The app installs on a phone from the browser (PWA). `render.yaml` and `Dockerfil
    The laptop database is only read. From then on use the online app on the laptop too: the two databases are not synced.
 3. **Render:** New → Blueprint → this repository. Enter `FINANCEAI_DATABASE_URL` (from Neon) and
    `FINANCEAI_PASSWORD` (your own, at least 10 characters).
+   If Render asks for a card, [Railway](https://railway.com) runs the same `Dockerfile`: New Project → GitHub repository,
+   add the same two variables and a long random `FINANCEAI_SECRET`, then Settings → Networking → Generate Domain.
 4. **Phone:** open the address, log in, then Chrome menu → *Add to Home screen* (iPhone: Safari → Share → *Add to Home Screen*).
 
 Online, every API address needs the login. On the laptop, where `FINANCEAI_PASSWORD` is not set, there is no login.
