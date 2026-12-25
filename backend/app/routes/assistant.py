@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from ..auth import current_user_id
 from ..database import get_db
 from ..services.assistant import answer
 
@@ -17,7 +18,7 @@ class Question(BaseModel):
 
 
 @router.post("/ask")
-def ask(body: Question, db: Session = Depends(get_db)):
+def ask(body: Question, user_id: int = Depends(current_user_id), db: Session = Depends(get_db)):
     """Ask a question about your transactions (English or Roman Urdu).
     The answer is calculated from the database; 'data' shows the numbers used."""
-    return answer(body.question, db, today=body.today)
+    return answer(body.question, db, user_id=user_id, today=body.today)

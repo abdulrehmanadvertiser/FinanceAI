@@ -1,5 +1,5 @@
 # Render reads this file and sets up the online server.
-# The two "sync: false" values are typed into Render's website, never into this file.
+# The "sync: false" values are typed into Render's website, never into this file.
 services:
   - type: web
     name: financeai
@@ -11,7 +11,15 @@ services:
     envVars:
       - key: FINANCEAI_DATABASE_URL      # the address from Neon
         sync: false
-      - key: FINANCEAI_PASSWORD          # your own login password, at least 10 characters
+      - key: FINANCEAI_OWNER_EMAIL       # your own email: it owns the transactions saved so far
+        sync: false
+      - key: FINANCEAI_SMTP_HOST         # mail server for login codes, e.g. smtp.gmail.com
+        sync: false
+      - key: FINANCEAI_SMTP_USER         # the mail account that sends the codes
+        sync: false
+      - key: FINANCEAI_SMTP_PASSWORD     # its app password (not your normal mail password)
+        sync: false
+      - key: FINANCEAI_SMTP_FROM         # the "from" address shown in the email
         sync: false
       - key: FINANCEAI_SECRET
         generateValue: true

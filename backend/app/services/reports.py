@@ -10,7 +10,7 @@ Definitions used everywhere:
   reported separately and never counted as spending or earning.
 """
 from collections import defaultdict
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Optional
 
 from sqlalchemy import select
@@ -108,4 +108,60 @@ def overview(db: Session, user_id: int, ref: date) -> dict:
         "this_month": cur, "last_month": prev,
         "expense_change": change(cur["expense"], prev["expense"]),
         "income_change": change(cur["income"], prev["income"]),
+    }
+
+
+BREAKDOWN_KINDS = {
+    "spent": "Money you spent",
+    "received": "Money you received",
+    "self": "Between your own accounts",
+    "transactions": "All transactions",
+}
+
+
+def _in_kind(t: Transaction, kind: str) -> bool:
+    k = _kind(t)
+    if kind == "spent":
+        return k == "expense"
+    if kind == "received":
+        return k == "income"
+    if kind == "self":
+        return k == "self"
+    return True                                    # transactions: everything
+
+
+def _item(t: Transaction) -> dict:
+    return {
+        "id": t.id, "date": t.txn_date.isoformat() if t.txn_date else None,
+        "time": t.txn_time.strftime("%H:%M") if t.txn_time else None,
+        "amount": round(t.amount, 2), "direction": t.direction, "category": t.category,
+        "counterparty": t.counterparty, "channel": t.channel, "note": t.note,
+    }
+
+
+def breakdown(db: Session, user_id: int, kind: str, group: str,
+              start: Optional[date], end: Optional[date]) -> dict:
+    """The transactions behind one dashboard tile, grouped by day, by month, or as one all-time group.
+    Each group has its total, the count and the list of transactions (newest first)."""
+    groups: dict = defaultdict(lambda: {"total": 0.0, "count": 0, "items": []})
+    rows = sorted((t for t in _rows(db, user_id, start, end) if _in_kind(t, kind)),
+                  key=lambda t: (t.txn_date or date.min, t.txn_time or datetime.min.time(), t.id), reverse=True)
+    for t in rows:
+        if group == "day":
+            key = t.txn_date.isoformat() if t.txn_date else "unknown"
+        elif group == "month":
+            key = t.txn_date.strftime("%Y-%m") if t.txn_date else "unknown"
+        else:
+            key = "all"
+        g = groups[key]
+        g["total"] += t.amount
+        g["count"] += 1
+        g["items"].append(_item(t))
+    ordered = sorted(groups.items(), key=lambda kv: kv[0], reverse=True)
+    total = round(sum(g["total"] for g in groups.values()), 2)
+    return {
+        "kind": kind, "title": BREAKDOWN_KINDS.get(kind, kind), "group": group,
+        "start": start, "end": end, "total": total, "count": len(rows),
+        "groups": [{"key": k, "total": round(g["total"], 2), "count": g["count"], "items": g["items"]}
+                   for k, g in ordered],
     }

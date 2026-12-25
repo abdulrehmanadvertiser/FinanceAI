@@ -25,7 +25,8 @@ const qs = (params = {}) =>
 
 export const api = {
   session: () => request('/api/session'),
-  login: (password) => request('/api/login', { method: 'POST', body: { password } }),
+  requestCode: (email) => request('/api/login/request', { method: 'POST', body: { email } }),
+  verifyCode: (email, code) => request('/api/login/verify', { method: 'POST', body: { email, code } }),
   logout: () => request('/api/logout', { method: 'POST' }),
   health: () => request('/health'),
   me: () => request('/api/me'),
@@ -38,7 +39,9 @@ export const api = {
   update: (id, patch) => request(`/api/transactions/${id}`, { method: 'PATCH', body: patch }),
   remove: (id) => request(`/api/transactions/${id}`, { method: 'DELETE' }),
   overview: (refDate) => request('/api/reports/overview' + qs({ ref_date: refDate })),
+  summary: (params) => request('/api/reports/summary' + qs(params)),
   timeseries: (params) => request('/api/reports/timeseries' + qs(params)),
+  breakdown: (params) => request('/api/reports/breakdown' + qs(params)),
   ask: (question) => request('/api/assistant/ask', { method: 'POST', body: { question } }),
   dbInfo: () => request('/api/system/database'),
   backupNow: () => request('/api/system/backup', { method: 'POST' }),

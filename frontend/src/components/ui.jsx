@@ -33,6 +33,8 @@ const ICONS = {
   left: 'M15 18l-6-6 6-6',
   right: 'M9 18l6-6-6-6',
   pencil: 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z',
+  calendar: 'M7 3v3M17 3v3M4 9h16M5 5h14v15H5zM9 13h.01M12 13h.01M15 13h.01M9 16.5h.01M12 16.5h.01',
+  down: 'M6 9l6 6 6-6',
 }
 
 export function Icon({ name, className = 'h-5 w-5' }) {

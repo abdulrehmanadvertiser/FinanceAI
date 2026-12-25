@@ -1,36 +1,42 @@
 import { useEffect, useState } from 'react'
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
-import { api, CATEGORY_COLORS, money, monthName, monthRange, shiftMonth } from '../api'
+import { api, CATEGORY_COLORS, money } from '../api'
+import BreakdownPanel from '../components/BreakdownPanel'
 import { Button, Card, ErrorBox, Icon, PageTitle } from '../components/ui'
+import { daysBetween, previousRange, rangeLabel, shortDate } from '../dateRange'
 
 // ---- small pieces ------------------------------------------------------------
 
 const colorOf = (category) => CATEGORY_COLORS[category] || CATEGORY_COLORS.Other
 const signed = (n) => (n < 0 ? '- ' : '') + money(Math.abs(n))
 
-function shortDate(iso, withWeekday = false) {                 // "2026-12-23" -> "23 Dec"
+function shortDay(iso, withWeekday = false) {                  // "2026-12-23" -> "23 Dec"
   const [y, m, d] = iso.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('en-GB',
     { day: 'numeric', month: 'short', ...(withWeekday && { weekday: 'short' }) })
 }
 
-function changeText(change, previous) {                        // 0.07 -> "7% more than November"
-  if (change === null || change === undefined) return `Nothing to compare in ${previous}`
+function changeText(change, hasPrevious) {                     // 0.07 -> "7% more than the previous period"
+  if (!hasPrevious) return 'Nothing to compare'
+  if (change === null || change === undefined) return 'Nothing to compare in the previous period'
   const pct = Math.round(Math.abs(change) * 100)
-  if (pct === 0) return `Same as ${previous}`
-  return `${pct}% ${change > 0 ? 'more' : 'less'} than ${previous}`
+  if (pct === 0) return 'Same as the previous period'
+  return `${pct}% ${change > 0 ? 'more' : 'less'} than the previous period`
 }
 
-function netText(net, last, previous) {
-  if (!last?.transactions) return 'Received minus spent'
-  const diff = net - last.net
-  if (Math.round(diff) === 0) return `Same as ${previous}`
-  return `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than ${previous}`
+function netText(net, prev) {
+  if (!prev) return 'Received minus spent'
+  if (!prev.transactions) return 'Received minus spent'
+  const diff = net - prev.net
+  if (Math.round(diff) === 0) return 'Same as the previous period'
+  return `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the previous period`
 }
 
-function Tile({ label, value, note, icon, hot }) {
-  return (
-    <div className={`flex min-h-36 min-w-0 flex-col justify-between gap-4 rounded-[20px] p-3.5 sm:p-4 ${hot ? 'bg-brand' : 'bg-panel'}`}>
+const pctChange = (now, before) => (before ? (now - before) / before : null)
+
+function Tile({ label, value, note, icon, hot, onOpen }) {
+  const body = (
+    <>
       <div className="flex items-start justify-between gap-2">
         <span className="text-[15px] font-medium leading-snug">{label}</span>
         <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${hot ? 'bg-white/30' : 'bg-line'}`}>
@@ -41,7 +47,13 @@ function Tile({ label, value, note, icon, hot }) {
         <div className={`break-words text-2xl font-semibold leading-tight tracking-tight sm:text-[27px] ${hot ? 'text-white' : ''}`}>{value}</div>
         <div className={`mt-1 text-[13px] ${hot ? '' : 'text-muted'}`}>{note}</div>
       </div>
-    </div>
+    </>
+  )
+  const base = `flex min-h-36 min-w-0 flex-col justify-between gap-4 rounded-[20px] p-3.5 text-left sm:p-4 ${hot ? 'bg-brand' : 'bg-panel'}`
+  return (
+    <button type="button" onClick={onOpen} className={`${base} transition-colors hover:brightness-95`} aria-label={`${label}: ${value}. Show details`}>
+      {body}
+    </button>
   )
 }
 
@@ -53,20 +65,23 @@ function niceTop(max) {                                         // round the axi
 
 const axisLabel = (v) => (v >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(Math.round(v)))
 
-function DailySpending({ daily }) {
+// bars: [{ key, title, short, expense }] - one bar per day, or per month for long periods
+function SpendingBars({ bars, title }) {
   const [picked, setPicked] = useState(null)
-  const highest = daily.reduce((a, b) => (b.expense > a.expense ? b : a), daily[0])
-  const selected = daily.find((d) => d.date === picked) || highest
+  if (!bars.length) return null
+  const highest = bars.reduce((a, b) => (b.expense > a.expense ? b : a), bars[0])
+  const selected = bars.find((d) => d.key === picked) || highest
   const top = niceTop(highest.expense)
+  const every = Math.max(1, Math.ceil(bars.length / 8))
   return (
     <Card className="md:col-span-2 min-[74rem]:col-span-1">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight">Daily spending</h2>
-          <p className="text-sm text-muted">Pick a day</p>
+          <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+          <p className="text-sm text-muted">Tap a bar</p>
         </div>
         <div className="text-right" aria-live="polite">
-          <div className="text-[13px] text-muted">{shortDate(selected.date, true)}</div>
+          <div className="text-[13px] text-muted">{selected.title}</div>
           <div className="text-xl font-semibold tracking-tight">{money(selected.expense)}</div>
         </div>
       </div>
@@ -82,11 +97,11 @@ function DailySpending({ daily }) {
               <span key={f} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${f * 100}%` }} />
             ))}
             <div className="absolute inset-0 flex">
-              {daily.map((d) => (
-                <button key={d.date} onClick={() => setPicked(d.date)} aria-pressed={d.date === selected.date}
-                  aria-label={`${shortDate(d.date)}, ${money(d.expense)}`} title={`${shortDate(d.date)}: ${money(d.expense)}`}
+              {bars.map((d) => (
+                <button key={d.key} onClick={() => setPicked(d.key)} aria-pressed={d.key === selected.key}
+                  aria-label={`${d.title}, ${money(d.expense)}`} title={`${d.title}: ${money(d.expense)}`}
                   className="group flex h-full min-w-0 flex-1 items-end px-px">
-                  <span className={`w-full rounded-t ${d.date === selected.date ? 'bg-ink'
+                  <span className={`w-full rounded-t ${d.key === selected.key ? 'bg-ink'
                     : d.expense ? 'bg-brand group-hover:bg-brand-deep' : 'bg-[#d9d8d3]'}`}
                     style={{ height: d.expense ? `max(4px, ${(d.expense / top) * 100}%)` : 3 }} />
                 </button>
@@ -95,9 +110,9 @@ function DailySpending({ daily }) {
           </div>
         </div>
         <div className="mt-2 flex pl-11 text-xs text-muted" aria-hidden="true">
-          {daily.map((d, i) => (
-            <span key={d.date} className="flex min-w-0 flex-1 justify-center">
-              <span className="whitespace-nowrap">{i === 0 || ((i + 1) % 5 === 0) ? i + 1 : ''}</span>
+          {bars.map((d, i) => (
+            <span key={d.key} className="flex min-w-0 flex-1 justify-center">
+              <span className="whitespace-nowrap">{i % every === 0 ? d.short : ''}</span>
             </span>
           ))}
         </div>
@@ -109,7 +124,7 @@ function DailySpending({ daily }) {
 function Categories({ items, total }) {
   return (
     <Card title="Spending by category">
-      {items.length === 0 ? <p className="text-sm text-muted">No spending in this month.</p> : (
+      {items.length === 0 ? <p className="text-sm text-muted">No spending in this period.</p> : (
         <>
           <div className="relative mx-auto mb-5 h-44 w-44" role="img" aria-label="Spending by category, listed below">
             <ResponsiveContainer>
@@ -144,7 +159,7 @@ function Categories({ items, total }) {
 function TopPayees({ items }) {
   return (
     <Card title="Who you paid most">
-      {items.length === 0 ? <p className="text-sm text-muted">No payments in this month.</p> : (
+      {items.length === 0 ? <p className="text-sm text-muted">No payments in this period.</p> : (
         <ol className="divide-y divide-line border-t border-line">
           {items.map((p, i) => (
             <li key={p.counterparty} className="flex items-center gap-3 py-3">
@@ -180,7 +195,7 @@ function Recent({ items }) {
                   : t.direction === 'credit' ? 'text-positive' : ''}`}>
                   {t.direction === 'credit' ? '+' : '-'} {money(t.amount)}
                 </div>
-                <div className="text-[13px] text-muted">{t.txn_date ? shortDate(t.txn_date) : ''}</div>
+                <div className="text-[13px] text-muted">{t.txn_date ? shortDay(t.txn_date) : ''}</div>
               </div>
             </li>
           )
@@ -190,42 +205,65 @@ function Recent({ items }) {
   )
 }
 
+// ---- data for the chosen period ---------------------------------------------
+
+// Long periods (more than about two months, or "Maximum") are shown per month, others per day.
+function barsFor(range, series) {
+  if (!range.start || daysBetween(range.start, range.end) > 62) {
+    return series.map((p) => {
+      const [y, m] = p.period.split('-').map(Number)
+      const title = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+      return { key: p.period, title, short: new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'short' }), expense: p.expense }
+    })
+  }
+  const byDay = Object.fromEntries(series.map((d) => [d.period, d]))
+  const days = daysBetween(range.start, range.end)
+  return Array.from({ length: days }, (_, i) => {
+    const [y, m, d0] = range.start.split('-').map(Number)
+    const date = new Date(y, m - 1, d0 + i)
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+    return { key, title: shortDay(key, true), short: i === 0 || (i + 1) % 5 === 0 ? String(date.getDate()) : '',
+      expense: byDay[key]?.expense || 0 }
+  })
+}
+
 // ---- page --------------------------------------------------------------------
 
-export default function Dashboard({ goTo, month }) {
-  const [data, setData] = useState(null)              // everything shown belongs to data.month
+export default function Dashboard({ goTo, range }) {
+  const [data, setData] = useState(null)              // everything shown belongs to data.key
   const [error, setError] = useState(null)
+  const [detail, setDetail] = useState(null)          // tile whose details are open
+  const key = `${range.preset}:${range.start}:${range.end}`
 
   useEffect(() => {
-    let current = true                                // ignore answers for a month the user already left
-    const { start, end } = monthRange(month)
+    let current = true                                // ignore answers for a period the user already left
+    const prev = previousRange(range)
+    const long = !range.start || daysBetween(range.start, range.end) > 62
     setError(null)
     Promise.all([
-      api.overview(start),
-      api.timeseries({ start, end, granularity: 'day' }),
-      api.list({ start, end, limit: 6 }),
+      api.summary({ start: range.start, end: range.end }),
+      prev ? api.summary({ start: prev.start, end: prev.end }) : null,
+      api.timeseries({ start: range.start, end: range.end, granularity: long ? 'month' : 'day' }),
+      api.list({ start: range.start, end: range.end, limit: 6 }),
     ])
-      .then(([overview, series, recent]) => {
+      .then(([now, before, series, recent]) => {
         if (!current) return
-        const byDay = Object.fromEntries(series.map((d) => [d.period, d]))
-        const daily = Array.from({ length: Number(end.slice(8)) }, (_, i) => {
-          const date = `${month}-${String(i + 1).padStart(2, '0')}`
-          return { date, expense: byDay[date]?.expense || 0 }
-        })
-        setData({ month, overview, daily, recent })
+        setData({ key, now, before, bars: barsFor(range, series), recent })
       })
       .catch((e) => { if (current) { setData(null); setError(e) } })
     return () => { current = false }
-  }, [month])
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const name = monthName(month).split(' ')[0]
-  const previous = monthName(shiftMonth(month, -1)).split(' ')[0]
-  const ready = data?.month === month
-  const m = data?.overview.this_month
+  const label = rangeLabel(range)
+  const m = data?.key === key ? data.now : null
+  const before = data?.key === key ? data.before : null
   const used = m?.income ? Math.round((m.expense / m.income) * 100) : null
+  const spanText = range.start ? `${shortDate(range.start)} – ${shortDate(range.end)}` : 'Every transaction you have saved'
+  const ready = data?.key === key
+
   return (
     <div className="space-y-4 md:space-y-5">
-      <PageTitle title={`Your money in ${name}`}>Calculated from your saved transactions.</PageTitle>
+      <PageTitle title={`Your money · ${label}`}>{spanText}</PageTitle>
       <ErrorBox error={error} />
 
       {!m && !error && <div className="h-72 animate-pulse rounded-3xl bg-white/60" role="status" aria-label="Loading" />}
@@ -233,7 +271,7 @@ export default function Dashboard({ goTo, month }) {
       {m && m.transactions === 0 ? (
         <Card className="py-14 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blush"><Icon name="sms" /></div>
-          <p className="mt-4 text-lg font-semibold">No transactions in this month yet</p>
+          <p className="mt-4 text-lg font-semibold">No transactions in this period</p>
           <p className="mt-1 text-[15px] text-muted">Paste the SMS from your bank or wallet and they will show up here.</p>
           <Button className="mt-5" onClick={() => goTo('add')}>Add your bank SMS</Button>
         </Card>
@@ -242,9 +280,9 @@ export default function Dashboard({ goTo, month }) {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 min-[74rem]:grid-cols-[1fr_1.08fr_1.12fr]">
             <Card className="flex flex-col gap-5">
               <div>
-                <div className="text-[15px] text-muted">Net this month</div>
+                <div className="text-[15px] text-muted">Net for this period</div>
                 <div className="break-words text-[40px] font-semibold leading-tight tracking-[-0.04em] sm:text-5xl sm:leading-tight">{signed(m.net)}</div>
-                <div className="text-sm text-muted">{netText(m.net, data.overview.last_month, previous)}</div>
+                <div className="text-sm text-muted">{netText(m.net, before)}</div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <Button className="min-h-12 px-3" onClick={() => goTo('add')}><Icon name="sms" className="h-[18px] w-[18px]" />Add SMS</Button>
@@ -266,13 +304,17 @@ export default function Dashboard({ goTo, month }) {
             </Card>
 
             <section aria-label="Totals" className="grid min-w-0 grid-cols-2 gap-2.5 rounded-3xl bg-white p-3">
-              <Tile hot label="Spent" value={money(m.expense)} note={changeText(data.overview.expense_change, previous)} icon="out" />
-              <Tile label="Received" value={money(m.income)} note={changeText(data.overview.income_change, previous)} icon="in" />
-              <Tile label="Between own accounts" value={money(m.self_transfers)} note="Not counted as spending" icon="swap" />
-              <Tile label="Transactions" value={m.transactions} note="Saved in this month" icon="list" />
+              <Tile hot label="Spent" value={money(m.expense)} icon="out" onOpen={() => setDetail('spent')}
+                note={changeText(pctChange(m.expense, before?.expense), !!before)} />
+              <Tile label="Received" value={money(m.income)} icon="in" onOpen={() => setDetail('received')}
+                note={changeText(pctChange(m.income, before?.income), !!before)} />
+              <Tile label="Between own accounts" value={money(m.self_transfers)} icon="swap" onOpen={() => setDetail('self')}
+                note="Not counted as spending" />
+              <Tile label="Transactions" value={m.transactions} icon="list" onOpen={() => setDetail('transactions')}
+                note="Saved in this period" />
             </section>
 
-            <DailySpending key={data.month} daily={data.daily} />
+            <SpendingBars key={key} bars={data.bars} title={range.start && data.bars.length <= 62 ? 'Daily spending' : 'Monthly spending'} />
           </div>
 
           <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 min-[74rem]:grid-cols-[1fr_1fr_1.2fr] min-[74rem]:items-stretch">
@@ -282,6 +324,8 @@ export default function Dashboard({ goTo, month }) {
           </div>
         </div>
       )}
+
+      {detail && <BreakdownPanel kind={detail} range={range} onClose={() => setDetail(null)} />}
     </div>
   )
 }

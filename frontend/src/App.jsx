@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
-import { api, thisMonth } from './api'
+import { api } from './api'
 import ErrorBoundary from './components/ErrorBoundary'
 import Logo from './components/Logo'
-import MonthPicker from './components/MonthPicker'
+import DateRangePicker from './components/DateRangePicker'
 import { Icon } from './components/ui'
 import Dashboard from './pages/Dashboard'
 import AddMessages from './pages/AddMessages'
 import Transactions from './pages/Transactions'
 import Settings from './pages/Settings'
 import Assistant from './pages/Assistant'
+import { presetRange, rememberRange } from './dateRange'
 
 const PAGES = [
   { id: 'dashboard', label: 'Dashboard', component: Dashboard },
@@ -19,7 +20,7 @@ const PAGES = [
 
 export default function App() {
   const [page, setPage] = useState('dashboard')
-  const [month, setMonth] = useState(thisMonth())      // the month shown on the dashboard
+  const [range, setRange] = useState(() => presetRange('last30'))   // the period shown on the dashboard
   const [backendOk, setBackendOk] = useState(null)
   const [assistantOpen, setAssistantOpen] = useState(false)
 
@@ -39,7 +40,7 @@ export default function App() {
   const Current = PAGES.find((p) => p.id === page).component
   return (
     <div className="min-h-screen">
-      <header className="z-30 bg-canvas/95 backdrop-blur md:sticky md:top-0">
+      <header className="z-50 bg-canvas/95 backdrop-blur md:sticky md:top-0">
         <div className="mx-auto flex max-w-[1488px] flex-wrap items-center justify-between gap-x-2 gap-y-2.5 px-3.5 py-3.5 md:gap-4 md:px-6 md:py-4">
           <Logo />
           <nav aria-label="Main" className="no-scrollbar order-3 flex w-full justify-between overflow-x-auto rounded-full bg-white p-1 min-[62rem]:order-none min-[62rem]:w-auto">
@@ -52,7 +53,7 @@ export default function App() {
             ))}
           </nav>
           {page === 'dashboard'
-            ? <MonthPicker month={month} setMonth={setMonth} />
+            ? <DateRangePicker range={range} onChange={(r) => { rememberRange(r); setRange(r) }} />
             : <div className="hidden w-60 min-[62rem]:block" />}
         </div>
       </header>
@@ -63,7 +64,7 @@ export default function App() {
       )}
       <main className="mx-auto max-w-[1488px] px-3.5 pb-24 pt-1 md:px-6">
         <ErrorBoundary resetKey={page}>
-          <Current goTo={setPage} month={month} />
+          <Current goTo={setPage} range={range} />
         </ErrorBoundary>
       </main>
 

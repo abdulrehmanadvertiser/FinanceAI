@@ -57,7 +57,18 @@ def init_db():
         backup.backup_now()
     from . import models  # noqa: F401  (registers the table classes)
     Base.metadata.create_all(engine)       # adds NEW tables only; never drops or changes data
+    _add_user_email_column()
     with SessionLocal() as db:
         if db.get(models.User, 1) is None:
             db.add(models.User(id=1, name=""))
             db.commit()
+
+
+def _add_user_email_column():
+    """Older databases have no email column yet. Add it once (safe to run again)."""
+    from sqlalchemy import inspect, text
+    columns = {c["name"] for c in inspect(engine).get_columns("users")}
+    if "email" not in columns:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE users ADD COLUMN email VARCHAR(254)"))
+            conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email)"))

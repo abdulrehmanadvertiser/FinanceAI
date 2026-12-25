@@ -1,5 +1,5 @@
-// Online, the app opens only after the password. On the laptop the server says
-// that no login is needed, and this component shows the app straight away.
+// Online, the app opens only after a login. Each person types their email, gets a 6-digit code,
+// and types it here. On the laptop the server says that no login is needed.
 import { useCallback, useEffect, useState } from 'react'
 import { api, LOGGED_OUT } from '../api'
 import Logo from './Logo'
@@ -52,34 +52,71 @@ export default function LoginGate({ children }) {
           <Button onClick={check}>Try again</Button>
         </div>
       )}
-      {state === 'login' && <LoginForm onDone={() => setState('open')} />}
+      {state === 'login' && <EmailLogin onDone={() => setState('open')} />}
     </div>
   )
 }
 
-function LoginForm({ onDone }) {
-  const [password, setPassword] = useState('')
+function EmailLogin({ onDone }) {
+  const [step, setStep] = useState('email')          // email | code
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [info, setInfo] = useState(null)
 
-  async function submit(e) {
+  async function sendCode(e) {
+    e?.preventDefault()
+    setBusy(true); setError(null); setInfo(null)
+    try {
+      await api.requestCode(email.trim())
+      setStep('code')
+      setInfo(`We sent a 6-digit code to ${email.trim()}. It is valid for 10 minutes.`)
+    } catch (err) { setError(err) } finally { setBusy(false) }
+  }
+
+  async function checkCode(e) {
     e.preventDefault()
     setBusy(true); setError(null)
-    try { await api.login(password); onDone() }
+    try { await api.verifyCode(email.trim(), code.trim()); onDone() }
     catch (err) { setError(err) } finally { setBusy(false) }
   }
 
   return (
     <Card className="w-full max-w-sm">
-      <form onSubmit={submit} className="space-y-4">
-        <label className="block space-y-1.5">
-          <span className="text-[15px] font-medium">Password</span>
-          <input type="password" autoComplete="current-password" required autoFocus value={password}
-            onChange={(e) => setPassword(e.target.value)} className={`${inputClass} w-full text-base`} />
-        </label>
-        <ErrorBox error={error} />
-        <Button type="submit" disabled={busy} className="w-full">{busy ? 'Checking…' : 'Log in'}</Button>
-      </form>
+      {step === 'email' ? (
+        <form onSubmit={sendCode} className="space-y-4">
+          <label className="block space-y-1.5">
+            <span className="text-[15px] font-medium">Email</span>
+            <input type="email" autoComplete="email" required autoFocus value={email}
+              onChange={(e) => setEmail(e.target.value)} className={`${inputClass} w-full text-base`} />
+          </label>
+          <ErrorBox error={error} />
+          <Button type="submit" disabled={busy || !email.trim()} className="w-full">
+            {busy ? 'Sending…' : 'Send me a code'}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={checkCode} className="space-y-4">
+          {info && <p className="text-[15px] text-muted">{info}</p>}
+          <label className="block space-y-1.5">
+            <span className="text-[15px] font-medium">6-digit code</span>
+            <input inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={6} pattern="\d{6}"
+              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+              className={`${inputClass} w-full text-center text-xl tracking-[0.4em]`} />
+          </label>
+          <ErrorBox error={error} />
+          <Button type="submit" disabled={busy || code.length !== 6} className="w-full">
+            {busy ? 'Checking…' : 'Log in'}
+          </Button>
+          <div className="flex justify-between text-sm">
+            <button type="button" className="text-muted underline-offset-4 hover:underline"
+              onClick={() => { setStep('email'); setCode(''); setError(null) }}>Change email</button>
+            <button type="button" className="text-muted underline-offset-4 hover:underline" disabled={busy}
+              onClick={sendCode}>Send a new code</button>
+          </div>
+        </form>
+      )}
     </Card>
   )
 }

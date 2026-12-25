@@ -37,10 +37,19 @@ def postgres_url(url: str) -> str:
 
 DATABASE_URL = postgres_url(DATABASE_URL.strip())
 
-# Login (see auth.py). The Dockerfile sets FINANCEAI_ONLINE: online, a password is always required.
-PASSWORD = os.getenv("FINANCEAI_PASSWORD", "")
+# Login (see auth.py). The Dockerfile sets FINANCEAI_ONLINE: online, every person logs in with their email.
 SECRET = os.getenv("FINANCEAI_SECRET", "")
-LOGIN_REQUIRED = bool(PASSWORD) or "FINANCEAI_ONLINE" in os.environ
+LOGIN_REQUIRED = "FINANCEAI_ONLINE" in os.environ
+# The email that owns the data created before logins existed (user id 1). Must be set online.
+OWNER_EMAIL = os.getenv("FINANCEAI_OWNER_EMAIL", "").strip().lower()
+# Sending the 6-digit login code by email (any SMTP server, e.g. Gmail with an app password).
+SMTP_HOST = os.getenv("FINANCEAI_SMTP_HOST", "").strip()
+SMTP_PORT = int(os.getenv("FINANCEAI_SMTP_PORT", "587"))
+SMTP_USER = os.getenv("FINANCEAI_SMTP_USER", "").strip()
+SMTP_PASSWORD = os.getenv("FINANCEAI_SMTP_PASSWORD", "")
+SMTP_FROM = os.getenv("FINANCEAI_SMTP_FROM", SMTP_USER).strip()
+# Testing only: print the code in the server log instead of emailing it. Never set this online.
+PRINT_LOGIN_CODES = os.getenv("FINANCEAI_PRINT_LOGIN_CODES") == "1"
 
 # The built React app. If this folder exists, FastAPI serves it too (one address for everything).
 FRONTEND_DIST = Path(os.getenv("FINANCEAI_FRONTEND_DIST", ROOT / "frontend/dist"))
